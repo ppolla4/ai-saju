@@ -92,7 +92,7 @@ export function reportHtml({ name, chart, flow, reading, issuedAt }) {
     ${pillarTable(chart)}
     <div class="chips">${elementChips(chart)}</div>
     <p class="summary">"${esc(reading.summary)}"</p>
-    <p class="meta">양력 ${esc(chart.solarDate)}${chart.timeKnown ? "" : " · 태어난 시간 모름(시주 제외)"}${issuedAt ? ` · 발행 ${esc(issuedAt)}` : ""}</p>
+    <p class="meta">양력 ${esc(chart.solarDate)}${chart.lunarDate ? ` · 음력 ${esc(chart.lunarDate)}` : ""}${chart.timeKnown ? "" : " · 태어난 시간 모름(시주 제외)"}${chart.method ? `<br>${esc(chart.method)}` : ""}${issuedAt ? ` · 발행 ${esc(issuedAt)}` : ""}</p>
   </section>
   <p class="quote">${esc(reading.opening)}</p>
   ${sections.map(([title, body], i) => `<h2><span class="no">${i + 1}</span>${esc(title)}</h2>${body}`).join("\n  ")}

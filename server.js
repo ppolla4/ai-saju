@@ -1,6 +1,7 @@
 import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
-import { calculateChart, targetYear, todayInfo, yearFlow } from "./saju.js";
+import { calculateChart, ChartInputError, DEFAULT_RAT_HOUR_RULE, RAT_HOUR_RULES, targetYear, todayInfo, yearFlow } from "./saju.js";
+import { CITIES, DEFAULT_CITY } from "./birthtime.js";
 import { generateReading, ReadingError } from "./reading.js";
 import { loadReport, saveReport } from "./store.js";
 import { createDailyLimit } from "./limit.js";
@@ -31,13 +32,16 @@ export function parseInput(body) {
   const time = body.birthTime ? String(body.birthTime) : null;
   if (time && !TIME_RE.test(time)) throw new ReadingError("태어난 시간을 HH:MM 형식으로 적어 주세요.");
   const calendar = body.calendar === "lunar" ? "lunar" : "solar";
+  const leapMonth = calendar === "lunar" && body.leapMonth === true;
+  const city = CITIES[body.city] ? body.city : DEFAULT_CITY;
+  const ratHourRule = RAT_HOUR_RULES[body.ratHourRule] ? body.ratHourRule : DEFAULT_RAT_HOUR_RULE;
 
   return {
-    birth: { year, month, day, time, calendar },
+    birth: { year, month, day, time, calendar, leapMonth, city, ratHourRule },
     profile: {
       name,
       gender,
-      birth: `${body.birthDate} ${time ?? "(시간 모름)"} ${calendar === "lunar" ? "음력" : "양력"}`,
+      birth: `${body.birthDate} ${time ?? "(시간 모름)"} ${calendar === "lunar" ? (leapMonth ? "음력 윤달" : "음력") : "양력"} · ${city} 출생`,
       job: clip(body.job, 30) || "적지 않음",
       interests: Array.isArray(body.interests) ? body.interests.map((i) => clip(i, 10)).slice(0, 5) : [],
       concern: clip(body.concern, 100) || "적지 않음",
@@ -54,7 +58,7 @@ app.post("/api/reading", async (req, res) => {
     input = parseInput(req.body);
     chart = calculateChart(input.birth);
   } catch (err) {
-    const message = err instanceof ReadingError ? err.message : "날짜를 확인해 주세요. 없는 날짜일 수 있어요.";
+    const message = err instanceof ReadingError || err instanceof ChartInputError ? err.message : "날짜를 확인해 주세요. 없는 날짜일 수 있어요.";
     return res.status(400).json({ error: message });
   }
 

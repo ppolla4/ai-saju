@@ -49,6 +49,10 @@ legend { font-weight: 500; margin-bottom: 6px; }
 }
 .seg input, .chips input, .check input { width: auto; margin: 0; }
 .check { margin-bottom: 14px; }
+.seg .check { margin-bottom: 6px; }
+.check:has(input:disabled) { opacity: .45; cursor: default; }
+.hint, .method { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.method { margin: 8px 0 0; text-align: center; }
 
 button {
   width: 100%; padding: 14px; font: 700 17px "Noto Sans KR", sans-serif; cursor: pointer;

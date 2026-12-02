@@ -89,12 +89,47 @@
           <legend>달력</legend>
           <label><input type="radio" name="calendar" value="solar" checked />양력</label>
           <label><input type="radio" name="calendar" value="lunar" />음력</label>
+          <label class="check"><input type="checkbox" name="leapMonth" disabled />윤달</label>
         </fieldset>
       </div>
       <div class="row">
         <label>태어난 시간<input type="time" name="birthTime" /></label>
         <label class="check"><input type="checkbox" name="timeUnknown" />시간을 몰라요</label>
       </div>
+      <div class="row">
+        <label>태어난 곳 <small>(가까운 도시)</small>
+          <select name="city">
+          <option value="서울">서울</option>
+          <option value="인천">인천</option>
+          <option value="수원">수원</option>
+          <option value="춘천">춘천</option>
+          <option value="강릉">강릉</option>
+          <option value="대전">대전</option>
+          <option value="세종">세종</option>
+          <option value="청주">청주</option>
+          <option value="전주">전주</option>
+          <option value="광주">광주</option>
+          <option value="목포">목포</option>
+          <option value="대구">대구</option>
+          <option value="포항">포항</option>
+          <option value="울산">울산</option>
+          <option value="부산">부산</option>
+          <option value="창원">창원</option>
+          <option value="진주">진주</option>
+          <option value="안동">안동</option>
+          <option value="여수">여수</option>
+          <option value="제주">제주</option>
+          </select>
+        </label>
+        <label>밤 11시~자정 출생 계산법
+          <select name="ratHourRule">
+            <option value="yajasi">야자시 (그날 일주)</option>
+            <option value="jasi">자시 일변경 (다음 날 일주)</option>
+            <option value="midnight">자정 일변경</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">서머타임(1948~1960, 1987~1988년)과 옛 표준시, 태어난 곳 경도는 자동으로 보정해요. 시계에 보이던 시각 그대로 넣으세요.</p>
       <label>지금 하는 일
         <select name="job">
           <option value="직장인">직장인</option>
@@ -130,6 +165,7 @@
         <p class="monk" id="opening"></p>
         <h2>사주 원국</h2>
         <table class="pillars" id="pillars"></table>
+        <p class="method" id="method"></p>
         <p class="summary" id="summary"></p>
         <div class="elements" id="elements"></div>
       </div>
