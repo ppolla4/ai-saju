@@ -1,0 +1,101 @@
+// 화면(app.js)과 PDF(render.js)가 같이 쓰는 언어별 문구와 사주 용어.
+export const LANGS = ["ko", "en", "ja"];
+export const pickLang = (value) => (LANGS.includes(value) ? value : "ko");
+
+const SECTIONS = {
+  ko: {
+    overview: "한눈에 보는 나",
+    wealth: "재물운", howMoneyComes: "돈이 들어오는 방식", yearFlow: "올해 흐름", goodMonths: "좋은 달", howToGrow: "맞는 돈 불리기",
+    caution: "특히 조심해야 할 일", cautionMonths: "조심할 달", money: "돈", people: "사람", habits: "습관",
+    startNow: "지금 당장 시작해야 할 일", thisWeek: "이번 주", thisMonth: "이번 달", thisYear: "올해 안에",
+    concern: "내 고민에 대한 답",
+    lucky: "행운 포인트", color: "색", direction: "방향", numbers: "숫자", helpers: "도움 되는 사람",
+    nextMonth: "다음 달 미리보기",
+  },
+  en: {
+    overview: "You at a glance",
+    wealth: "Wealth", howMoneyComes: "How money comes to you", yearFlow: "This year's flow", goodMonths: "Good months", howToGrow: "Ways to grow money that suit you",
+    caution: "What to watch out for", cautionMonths: "Months to be careful", money: "Money", people: "People", habits: "Habits",
+    startNow: "What to start right now", thisWeek: "This week", thisMonth: "This month", thisYear: "Within the year",
+    concern: "An answer to your worry",
+    lucky: "Lucky points", color: "Colour", direction: "Direction", numbers: "Numbers", helpers: "People who help you",
+    nextMonth: "Next month preview",
+  },
+  ja: {
+    overview: "ひと目でわかるあなた",
+    wealth: "金運", howMoneyComes: "お金の入り方", yearFlow: "今年の流れ", goodMonths: "良い月", howToGrow: "あなたに合うお金の増やし方",
+    caution: "特に注意すべきこと", cautionMonths: "注意の月", money: "お金", people: "人", habits: "習慣",
+    startNow: "今すぐ始めるべきこと", thisWeek: "今週", thisMonth: "今月", thisYear: "今年のうちに",
+    concern: "あなたの悩みへの答え",
+    lucky: "ラッキーポイント", color: "色", direction: "方角", numbers: "数字", helpers: "助けになる人",
+    nextMonth: "来月のプレビュー",
+  },
+};
+
+export const UI = {
+  ko: {
+    pillarHeads: ["시", "일", "월", "년"], pillarSuffix: "주", unknownTime: "시간 모름", solar: "양력", lunar: "음력",
+    monthLabel: (n) => `${n}월`, genericError: "오류가 났어요.",
+    coverEyebrow: "노스님 재물 풀이", coverTitle: (name, year) => `${name} 님의<br>${year}년 사주 풀이`,
+    coverSub: (image, char, gz) => `${image}, ${char} 일간 · ${gz}년`, issued: "발행", noTime: "태어난 시간 모름(시주 제외)",
+    disclaimer: "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오. 풀이 내용은 AI가 작성합니다.",
+    docTitle: (name, year) => `${name} 님의 ${year}년 맞춤 사주`, pdfName: (name, year) => `${name}_${year}_사주리포트.pdf`,
+  },
+  en: {
+    pillarHeads: ["Hour", "Day", "Month", "Year"], pillarSuffix: "", unknownTime: "Time unknown", solar: "Solar", lunar: "Lunar",
+    monthLabel: (n) => new Date(2000, n - 1, 1).toLocaleString("en", { month: "short" }), genericError: "Something went wrong.",
+    coverEyebrow: "Monk No's Wealth Reading", coverTitle: (name, year) => `${name}'s<br>${year} Saju Reading`,
+    coverSub: (image, char, gz) => `Day Master ${char} · ${gz} year`, issued: "Issued", noTime: "Birth time unknown (hour pillar left out)",
+    disclaimer: "Readings are for reference only. Make important decisions with your own judgement. Readings are written by AI.",
+    docTitle: (name, year) => `${name}'s ${year} Saju Reading`, pdfName: (name, year) => `${name}_${year}_saju_report.pdf`,
+  },
+  ja: {
+    pillarHeads: ["時", "日", "月", "年"], pillarSuffix: "柱", unknownTime: "時刻不明", solar: "新暦", lunar: "旧暦",
+    monthLabel: (n) => `${n}月`, genericError: "エラーが発生しました。",
+    coverEyebrow: "老僧（ノスニム）の金運鑑定", coverTitle: (name, year) => `${name}さんの<br>${year}年 四柱推命鑑定`,
+    coverSub: (image, char, gz) => `日主 ${char} · ${gz}年`, issued: "発行", noTime: "生まれた時刻不明（時柱なし）",
+    disclaimer: "鑑定は参考用です。大切な決断はご自身の判断でなさってください。鑑定文はAIが作成しています。",
+    docTitle: (name, year) => `${name}さんの${year}年 四柱推命鑑定`, pdfName: (name, year) => `${name}_${year}_鑑定レポート.pdf`,
+  },
+};
+
+const ELEMENTS = { 목: ["Wood", "木"], 화: ["Fire", "火"], 토: ["Earth", "土"], 금: ["Metal", "金"], 수: ["Water", "水"] };
+const TEN_GODS = {
+  비견: ["Peer", "比肩"], 겁재: ["Rob Wealth", "劫財"], 식신: ["Eating God", "食神"], 상관: ["Hurting Officer", "傷官"],
+  편재: ["Indirect Wealth", "偏財"], 정재: ["Direct Wealth", "正財"], 편관: ["Seven Killings", "偏官"], 정관: ["Direct Officer", "正官"],
+  편인: ["Indirect Resource", "偏印"], 정인: ["Direct Resource", "印綬"], "일간(나)": ["Day Master (you)", "日主（あなた）"],
+};
+const ROMAN = {
+  갑: "Gap", 을: "Eul", 병: "Byeong", 정: "Jeong", 무: "Mu", 기: "Gi", 경: "Gyeong", 신: "Sin", 임: "Im", 계: "Gye",
+  자: "Ja", 축: "Chuk", 인: "In", 묘: "Myo", 진: "Jin", 사: "Sa", 오: "O", 미: "Mi", 유: "Yu", 술: "Sul", 해: "Hae",
+};
+const idx = (lang) => (lang === "en" ? 0 : 1);
+
+export const sectionLabels = (lang) => SECTIONS[pickLang(lang)];
+export const ui = (lang) => UI[pickLang(lang)];
+
+/** 오행 이름(목·화·토·금·수) */
+export function element(name, lang) {
+  return lang === "ko" || !ELEMENTS[name] ? name : ELEMENTS[name][idx(lang)];
+}
+
+/** 십성 이름 */
+export function tenGod(name, lang) {
+  return lang === "ko" || !TEN_GODS[name] ? name : TEN_GODS[name][idx(lang)];
+}
+
+/** "경(庚)" → en "庚 Gyeong", ja "庚" */
+export function ganChar(text, lang) {
+  if (lang === "ko") return text;
+  const m = /^(.)\((.)\)$/.exec(String(text));
+  if (!m) return text;
+  return lang === "en" ? `${m[2]} ${ROMAN[m[1]] ?? ""}`.trim() : m[2];
+}
+
+/** "정미(丁未)" → en "丁未 Jeong-mi", ja "丁未" */
+export function ganzhi(text, lang) {
+  if (lang === "ko") return text;
+  const m = /^(.)(.)\((..)\)$/.exec(String(text));
+  if (!m) return text;
+  return lang === "en" ? `${m[3]} ${ROMAN[m[1]]}-${(ROMAN[m[2]] ?? "").toLowerCase()}` : m[3];
+}

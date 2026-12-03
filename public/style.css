@@ -11,9 +11,9 @@
   --accent-dark: #7e2416;
   --gold: #8a6a2a;
   --wood: #4f7a43; --fire: #b8432b; --earth: #a7792b; --metal: #7d7f86; --water: #2f5f8a;
-  --serif-title: "Song Myung", "Gowun Batang", serif;
-  --serif: "Gowun Batang", serif;
-  --sans: "Gowun Dodum", system-ui, sans-serif;
+  --serif-title: "Song Myung", "Gowun Batang", "Shippori Mincho", serif;
+  --serif: "Gowun Batang", "Shippori Mincho", serif;
+  --sans: "Gowun Dodum", "Zen Kaku Gothic New", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -183,3 +183,11 @@ footer.biz { color: var(--muted); font-size: 12px; line-height: 1.8; text-align:
 footer.biz p { margin: 0 0 10px; }
 footer.biz .disclaimer { font-size: 13px; }
 footer.biz a { color: var(--muted); }
+
+/* 언어 선택 */
+.top-right { display: flex; align-items: center; gap: 8px; }
+.lang { display: flex; border: 1px solid var(--line2); border-radius: 4px; overflow: hidden; }
+.lang button { width: auto; height: 28px; padding: 0 8px; white-space: nowrap; font: 12px var(--sans); background: transparent; color: var(--muted); border-radius: 0; }
+.lang button + button { border-left: 1px solid var(--line2); }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+@media (max-width: 400px) { .brand { font-size: 15px; } .top-cta { display: none; } }

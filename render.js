@@ -4,24 +4,27 @@
 const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-const ELEMENT_COLOR = { 목: "#4f7a43", 화: "#b8432b", 토: "#a7792b", 금: "#7d7f86", 수: "#2f5f8a" };
-const ORDER = [["hour", "시"], ["day", "일"], ["month", "월"], ["year", "년"]];
+import { sectionLabels, ui, element, tenGod, ganChar, ganzhi } from "./public/labels.js";
 
-function pillarTable(chart) {
-  const head = ORDER.map(([, label]) => `<th>${label}주</th>`).join("");
+const ELEMENT_COLOR = { 목: "#4f7a43", 화: "#b8432b", 토: "#a7792b", 금: "#7d7f86", 수: "#2f5f8a" };
+const ORDER = ["hour", "day", "month", "year"];
+
+function pillarTable(chart, lang) {
+  const t = ui(lang);
+  const head = t.pillarHeads.map((label) => `<th>${label}${t.pillarSuffix}</th>`).join("");
   const row = (part) =>
-    ORDER.map(([key]) => {
+    ORDER.map((key) => {
       const p = chart.pillars[key];
-      if (!p) return `<td><b>?</b><small>시간 모름</small></td>`;
+      if (!p) return `<td><b>?</b><small>${esc(t.unknownTime)}</small></td>`;
       const me = key === "day" && part === "stem" ? ' class="me"' : "";
-      return `<td${me}><b>${esc(p[part].char)}</b><small>${esc(p[part].element)} · ${esc(p[part].tenGod)}</small></td>`;
+      return `<td${me}><b>${esc(ganChar(p[part].char, lang))}</b><small>${esc(element(p[part].element, lang))} · ${esc(tenGod(p[part].tenGod, lang))}</small></td>`;
     }).join("");
   return `<table class="pillars"><tr>${head}</tr><tr>${row("stem")}</tr><tr>${row("branch")}</tr></table>`;
 }
 
-function elementChips(chart) {
+function elementChips(chart, lang) {
   return Object.entries(chart.elements)
-    .map(([name, count]) => `<span style="background:${ELEMENT_COLOR[name]}">${name} ${count}</span>`)
+    .map(([name, count]) => `<span style="background:${ELEMENT_COLOR[name]}">${esc(element(name, lang))} ${count}</span>`)
     .join("");
 }
 
@@ -37,28 +40,30 @@ const dl = (pairs) =>
  * A4 PDF용 리포트. Playwright 등으로 page.pdf()를 돌리면 그대로 PDF가 된다.
  * @param {{name: string, chart: object, flow: object, reading: object, issuedAt?: string}} data
  */
-export function reportHtml({ name, chart, flow, reading, issuedAt }) {
+export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }) {
   const r = reading.report;
+  const L = sectionLabels(lang);
+  const t = ui(lang);
   const sections = [
-    ["한눈에 보는 나", dl([["", r.overview]])],
-    ["재물운", dl([["돈이 들어오는 방식", r.wealth.howMoneyComes], ["올해 흐름", r.wealth.yearFlow], ["좋은 달", r.wealth.goodMonths], ["맞는 돈 불리기", r.wealth.howToGrow]])],
-    ["특히 조심해야 할 일", dl([["조심할 달", r.caution.months], ["돈", r.caution.money], ["사람", r.caution.people], ["습관", r.caution.habits]])],
-    ["지금 당장 시작해야 할 일", dl([["이번 주", r.startNow.thisWeek], ["이번 달", r.startNow.thisMonth], ["올해 안에", r.startNow.thisYear]])],
-    ["내 고민에 대한 답", dl([["", r.concernAnswer]])],
-    ["행운 포인트", dl([["색", r.lucky.color], ["방향", r.lucky.direction], ["숫자", r.lucky.numbers], ["도움 되는 사람", r.lucky.people]])],
-    ["다음 달 미리보기", dl([["", r.nextMonth]])],
+    [L.overview, dl([["", r.overview]])],
+    [L.wealth, dl([[L.howMoneyComes, r.wealth.howMoneyComes], [L.yearFlow, r.wealth.yearFlow], [L.goodMonths, r.wealth.goodMonths], [L.howToGrow, r.wealth.howToGrow]])],
+    [L.caution, dl([[L.cautionMonths, r.caution.months], [L.money, r.caution.money], [L.people, r.caution.people], [L.habits, r.caution.habits]])],
+    [L.startNow, dl([[L.thisWeek, r.startNow.thisWeek], [L.thisMonth, r.startNow.thisMonth], [L.thisYear, r.startNow.thisYear]])],
+    [L.concern, dl([["", r.concernAnswer]])],
+    [L.lucky, dl([[L.color, r.lucky.color], [L.direction, r.lucky.direction], [L.numbers, r.lucky.numbers], [L.helpers, r.lucky.people]])],
+    [L.nextMonth, dl([["", r.nextMonth]])],
   ];
   const seal = { 1: "我", 2: "財", 3: "戒", 4: "始", 5: "問", 6: "福", 7: "來" };
 
   return `<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>${esc(name)} 님의 ${flow.year}년 맞춤 사주</title>
-<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<html lang="${lang}"><head><meta charset="utf-8"><title>${esc(t.docTitle(name, flow.year))}</title>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Shippori+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New&display=swap" rel="stylesheet">
 <style>
   @page { size: A4; margin: 16mm 16mm 18mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; color: #1f1c19; font: 10.5pt/1.8 "Gowun Dodum", sans-serif; }
-  h1, h2, h3, .t { font-family: "Song Myung", "Gowun Batang", serif; font-weight: 400; }
-  p, dd, li { font-family: "Gowun Batang", serif; }
+  body { margin: 0; color: #1f1c19; font: 10.5pt/1.8 "Gowun Dodum", "Zen Kaku Gothic New", sans-serif; }
+  h1, h2, h3, .t { font-family: "Song Myung", "Gowun Batang", "Shippori Mincho", serif; font-weight: 400; }
+  p, dd, li { font-family: "Gowun Batang", "Shippori Mincho", serif; }
   .cover { position: relative; height: 263mm; display: flex; flex-direction: column; justify-content: center; text-align: center;
            background: #f3eee4; padding: 0 16mm; break-after: page; overflow: hidden; }
   .cover .bg { position: absolute; right: -8mm; top: 6mm; font: 150pt/1 "Song Myung", serif; color: rgba(31,28,25,.05); }
@@ -96,19 +101,19 @@ export function reportHtml({ name, chart, flow, reading, issuedAt }) {
   <section class="cover">
     <span class="bg" aria-hidden="true">財</span>
     <span class="vert" aria-hidden="true">老僧之言</span>
-    <p class="eyebrow">노스님 재물 풀이</p>
-    <h1>${esc(name)} 님의<br>${flow.year}년 사주 풀이</h1>
-    <p class="sub">${esc(chart.dayMaster.image)}, ${esc(chart.dayMaster.char)} 일간 · ${esc(flow.ganzhi)}년</p>
-    ${pillarTable(chart)}
-    <div class="chips">${elementChips(chart)}</div>
+    <p class="eyebrow">${esc(t.coverEyebrow)}</p>
+    <h1>${t.coverTitle(esc(name), flow.year)}</h1>
+    <p class="sub">${esc(t.coverSub(chart.dayMaster.image, ganChar(chart.dayMaster.char, lang), ganzhi(flow.ganzhi, lang)))}</p>
+    ${pillarTable(chart, lang)}
+    <div class="chips">${elementChips(chart, lang)}</div>
     <p class="summary">"${esc(reading.summary)}"</p>
     <span class="stamp">老<br>僧</span>
-    <p class="meta">양력 ${esc(chart.solarDate)}${chart.lunarDate ? ` · 음력 ${esc(chart.lunarDate)}` : ""}${chart.timeKnown ? "" : " · 태어난 시간 모름(시주 제외)"}${chart.method ? `<br>${esc(chart.method)}` : ""}${issuedAt ? ` · 발행 ${esc(issuedAt)}` : ""}</p>
+    <p class="meta">${esc(t.solar)} ${esc(chart.solarDate)}${chart.lunarDate && lang === "ko" ? ` · ${esc(t.lunar)} ${esc(chart.lunarDate)}` : ""}${chart.timeKnown ? "" : ` · ${esc(t.noTime)}`}${chart.method && lang === "ko" ? `<br>${esc(chart.method)}` : ""}${issuedAt ? ` · ${esc(t.issued)} ${esc(issuedAt)}` : ""}</p>
   </section>
   <p class="quote">${esc(reading.opening)}</p>
   ${sections.map(([title, body], i) => `<h2><span class="no">${seal[i + 1]}</span>${esc(title)}</h2>${body}`).join("\n  ")}
   <p class="quote closing">${esc(r.closing)}</p>
-  <p class="disclaimer">사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오. 풀이 내용은 AI가 작성합니다.<br>여수몽돌이 · saju.mongdol2.com</p>
+  <p class="disclaimer">${esc(t.disclaimer)}<br>여수몽돌이 · saju.mongdol2.com</p>
 </body></html>`;
 }
 

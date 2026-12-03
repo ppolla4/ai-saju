@@ -1,4 +1,46 @@
+import { TEXT, ATTR } from "./i18n.js";
+import { pickLang, sectionLabels, ui, element, tenGod, ganChar } from "./labels.js";
+
 const $ = (id) => document.getElementById(id);
+
+// ---------- 언어 ----------
+const ORIGINAL = new Map();
+for (const node of document.querySelectorAll("[data-i18n]")) ORIGINAL.set(node, node.innerHTML);
+const ATTR_NAMES = ["placeholder", "alt", "aria-label"];
+const attrKey = (name) => `orig${name.replace("-", "")}`;
+for (const name of ATTR_NAMES) {
+  for (const node of document.querySelectorAll(`[data-i18n-${name}]`)) node.dataset[attrKey(name)] = node.getAttribute(name);
+}
+
+function initialLang() {
+  const fromUrl = new URLSearchParams(location.search).get("lang");
+  if (fromUrl) return pickLang(fromUrl);
+  try {
+    const saved = localStorage.getItem("lang");
+    if (saved) return pickLang(saved);
+  } catch {}
+  const nav = (navigator.language || "ko").slice(0, 2);
+  return nav === "ja" ? "ja" : nav === "ko" ? "ko" : "en";
+}
+let lang = initialLang();
+
+function applyLang(next) {
+  lang = pickLang(next);
+  document.documentElement.lang = lang;
+  for (const [node, ko] of ORIGINAL) node.innerHTML = lang === "ko" ? ko : TEXT[lang][ko] ?? ko;
+  for (const name of ATTR_NAMES) {
+    for (const node of document.querySelectorAll(`[data-i18n-${name}]`)) {
+      const ko = node.dataset[attrKey(name)];
+      node.setAttribute(name, lang === "ko" ? ko : ATTR[lang][ko] ?? ko);
+    }
+  }
+  for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  document.title = lang === "ko" ? "노스님 재물 풀이" : TEXT[lang]["노스님 재물 풀이"];
+  drawMonths();
+  try { localStorage.setItem("lang", lang); } catch {}
+}
+
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
 const form = $("form");
 const ELEMENT_COLOR = { 목: "var(--wood)", 화: "var(--fire)", 토: "var(--earth)", 금: "var(--metal)", 수: "var(--water)" };
 
@@ -30,6 +72,7 @@ form.addEventListener("submit", async (event) => {
     job: data.get("job"),
     interests: data.getAll("interests"),
     concern: data.get("concern"),
+    lang,
   };
 
   $("submit").disabled = true;
@@ -43,7 +86,7 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify(body),
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(json.error || "오류가 났어요.");
+    if (!res.ok) throw new Error(json.error || ui(lang).genericError);
     render(json);
   } catch (err) {
     form.hidden = false;
@@ -71,7 +114,8 @@ function render({ url, pdfUrl, chart, reading }) {
 
   const table = $("pillars");
   table.replaceChildren();
-  const order = [["hour", "시"], ["day", "일"], ["month", "월"], ["year", "년"]];
+  const t = ui(lang);
+  const order = ["hour", "day", "month", "year"].map((k, i) => [k, t.pillarHeads[i]]);
   const head = el("tr");
   order.forEach(([, label]) => head.append(el("th", label)));
   table.append(head);
@@ -81,21 +125,21 @@ function render({ url, pdfUrl, chart, reading }) {
       const p = chart.pillars[key];
       const td = el("td", null, key === "day" && part === "stem" ? "me" : "");
       if (p) {
-        td.append(el("span", p[part].char, "char"), el("span", `${p[part].element} · ${p[part].tenGod}`, "god"));
+        td.append(el("span", ganChar(p[part].char, lang), "char"), el("span", `${element(p[part].element, lang)} · ${tenGod(p[part].tenGod, lang)}`, "god"));
       } else {
-        td.append(el("span", "?", "char"), el("span", "시간 모름", "god"));
+        td.append(el("span", "?", "char"), el("span", t.unknownTime, "god"));
       }
       tr.append(td);
     }
     table.append(tr);
   }
 
-  $("method").textContent = `양력 ${chart.solarDate}${chart.lunarDate ? ` · 음력 ${chart.lunarDate}` : ""} · ${chart.method}`;
+  $("method").textContent = `${t.solar} ${chart.solarDate}${chart.lunarDate && lang === "ko" ? ` · ${t.lunar} ${chart.lunarDate}` : ""}${lang === "ko" ? ` · ${chart.method}` : ""}`;
 
   const elements = $("elements");
   elements.replaceChildren();
   for (const [name, count] of Object.entries(chart.elements)) {
-    const chip = el("span", `${name} ${count}`);
+    const chip = el("span", `${element(name, lang)} ${count}`);
     chip.style.background = ELEMENT_COLOR[name];
     elements.append(chip);
   }
@@ -133,34 +177,35 @@ function section(title, pairs) {
 }
 
 function renderReport(r) {
+  const L = sectionLabels(lang);
   const report = $("report");
   report.replaceChildren(
-    section("1. 한눈에 보는 나", [["", r.overview]]),
-    section("2. 재물운", [
-      ["돈이 들어오는 방식", r.wealth.howMoneyComes],
-      ["올해 흐름", r.wealth.yearFlow],
-      ["좋은 달", r.wealth.goodMonths],
-      ["맞는 돈 불리기", r.wealth.howToGrow],
+    section(`1. ${L.overview}`, [["", r.overview]]),
+    section(`2. ${L.wealth}`, [
+      [L.howMoneyComes, r.wealth.howMoneyComes],
+      [L.yearFlow, r.wealth.yearFlow],
+      [L.goodMonths, r.wealth.goodMonths],
+      [L.howToGrow, r.wealth.howToGrow],
     ]),
-    section("3. 특히 조심해야 할 일", [
-      ["조심할 달", r.caution.months],
-      ["돈", r.caution.money],
-      ["사람", r.caution.people],
-      ["습관", r.caution.habits],
+    section(`3. ${L.caution}`, [
+      [L.cautionMonths, r.caution.months],
+      [L.money, r.caution.money],
+      [L.people, r.caution.people],
+      [L.habits, r.caution.habits],
     ]),
-    section("4. 지금 당장 시작해야 할 일", [
-      ["이번 주", r.startNow.thisWeek],
-      ["이번 달", r.startNow.thisMonth],
-      ["올해 안에", r.startNow.thisYear],
+    section(`4. ${L.startNow}`, [
+      [L.thisWeek, r.startNow.thisWeek],
+      [L.thisMonth, r.startNow.thisMonth],
+      [L.thisYear, r.startNow.thisYear],
     ]),
-    section("5. 내 고민에 대한 답", [["", r.concernAnswer]]),
-    section("6. 행운 포인트", [
-      ["색", r.lucky.color],
-      ["방향", r.lucky.direction],
-      ["숫자", r.lucky.numbers],
-      ["도움 되는 사람", r.lucky.people],
+    section(`5. ${L.concern}`, [["", r.concernAnswer]]),
+    section(`6. ${L.lucky}`, [
+      [L.color, r.lucky.color],
+      [L.direction, r.lucky.direction],
+      [L.numbers, r.lucky.numbers],
+      [L.helpers, r.lucky.people],
     ]),
-    section("7. 다음 달 미리보기", [["", r.nextMonth]]),
+    section(`7. ${L.nextMonth}`, [["", r.nextMonth]]),
   );
   report.append(el("p", r.closing, "monk"));
 }
@@ -186,9 +231,10 @@ $("again").addEventListener("click", () => {
 }
 
 // 랜딩의 열두 달 예시(실제 풀이와 무관한 고정 예시).
-{
+function drawMonths() {
   const flow = [2, 1, 3, 5, 3, 0, 2, 3, 5, 4, 0, 2];
   const box = $("months");
+  box.replaceChildren();
   flow.forEach((v, i) => {
     const cell = el("div", null, "m");
     const mark = el("span", v === 0 ? "戒" : null, v === 0 ? "m-seal" : "m-dot");
@@ -197,8 +243,10 @@ $("again").addEventListener("click", () => {
       mark.style.width = mark.style.height = `${size}px`;
       mark.style.opacity = (0.18 + v * 0.16).toFixed(2);
     }
-    cell.append(el("div", null, "m-box"), el("span", `${i + 1}월`, "m-label"));
+    cell.append(el("div", null, "m-box"), el("span", ui(lang).monthLabel(i + 1), "m-label"));
     cell.firstChild.append(mark);
     box.append(cell);
   });
 }
+
+applyLang(lang);
