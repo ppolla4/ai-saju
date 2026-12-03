@@ -24,9 +24,9 @@
   <header class="topbar">
     <a class="brand" href="/"><span class="seal-sm" aria-hidden="true">老</span><span data-i18n>노스님 재물 풀이</span></a>
     <div class="top-right">
-      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="ja">日本語</button></div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ko" aria-label="한국어"><span class="lang-l">한국어</span><span class="lang-s">한</span></button><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="ja" aria-label="日本語"><span class="lang-l">日本語</span><span class="lang-s">日</span></button></div>
       <button type="button" class="install-btn" id="install" hidden data-i18n>앱 설치</button>
-      <a class="top-cta" href="#start" data-i18n>사주 보이기</a>
+      <a class="top-cta" href="#start" data-i18n>사주 보기</a>
     </div>
   </header>
   <div class="install-tip" id="install-tip" role="dialog" aria-labelledby="install-tip-title" hidden>
@@ -216,12 +216,12 @@
           <li><span class="tag" data-i18n>시작할 일</span><span id="pv-start"></span></li>
         </ul>
         <button id="unlock" class="pay" data-i18n>노스님의 전체 풀이 보기</button>
-        <p class="note" id="pay-note" hidden></p>
+        <p class="note one-line" id="pay-note" hidden></p>
       </div>
       <div id="links" class="card links" hidden>
         <a id="pdf-link" class="pay-link" data-i18n>PDF로 저장하기</a>
         <a id="report-link" class="ghost-link" target="_blank" data-i18n>다시 보기 링크 열기</a>
-        <p class="note" data-i18n>다시 보기 링크를 저장해 두면 언제든 리포트를 다시 볼 수 있어요.</p>
+        <p class="note one-line" data-i18n>링크를 저장하면 언제든 리포트를 다시 볼 수 있어요.</p>
       </div>
       <article id="report" class="card report" hidden></article>
       <button id="again" class="ghost" data-i18n>다른 사주 보기</button>
