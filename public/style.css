@@ -191,3 +191,5 @@ footer.biz a { color: var(--muted); }
 .lang button + button { border-left: 1px solid var(--line2); }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 @media (max-width: 400px) { .brand { font-size: 15px; } .top-cta { display: none; } }
+
+footer.biz .reveal { width: auto; height: auto; padding: 0 6px; font: inherit; color: var(--muted); background: transparent; border: 1px solid var(--line2); border-radius: 3px; }
