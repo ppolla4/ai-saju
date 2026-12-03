@@ -366,3 +366,37 @@ applyLang(lang);
     slot.replaceWith(link);
   }
 }
+
+// ---------- 홈 화면 설치(PWA) ----------
+{
+  const btn = $("install");
+  const tip = $("install-tip");
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferred = null;
+
+  if ("serviceWorker" in navigator) {
+    addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  }
+  // 안드로이드·데스크톱 크롬: 브라우저가 설치 가능하다고 알려 줄 때만 버튼을 보인다.
+  addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  addEventListener("appinstalled", () => { deferred = null; btn.hidden = true; });
+  // 아이폰·아이패드: 설치 창이 없어서 '공유 → 홈 화면에 추가' 안내를 띄운다.
+  if (ios && !standalone) btn.hidden = false;
+
+  btn.addEventListener("click", async () => {
+    if (deferred) {
+      deferred.prompt();
+      await deferred.userChoice.catch(() => null);
+      deferred = null;
+      btn.hidden = true;
+    } else {
+      tip.hidden = !tip.hidden;
+    }
+  });
+  $("install-tip-close").addEventListener("click", () => { tip.hidden = true; });
+}

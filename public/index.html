@@ -11,6 +11,13 @@
   <meta property="og:description" content="12달 가운데 당신의 달은 몇 월입니까" />
   <meta property="og:image" content="/img/nosnim.jpg" />
   <meta name="theme-color" content="#F3EEE4" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="노스님사주" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -18,9 +25,18 @@
     <a class="brand" href="/"><span class="seal-sm" aria-hidden="true">老</span><span data-i18n>노스님 재물 풀이</span></a>
     <div class="top-right">
       <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="ja">日本語</button></div>
+      <button type="button" class="install-btn" id="install" hidden data-i18n>앱 설치</button>
       <a class="top-cta" href="#start" data-i18n>사주 보이기</a>
     </div>
   </header>
+  <div class="install-tip" id="install-tip" role="dialog" aria-labelledby="install-tip-title" hidden>
+    <p id="install-tip-title"><b data-i18n>홈 화면에 노스님사주 두기</b></p>
+    <ol>
+      <li data-i18n>Safari 아래쪽의 <b>공유</b> 버튼(네모에 위쪽 화살표)을 누르세요.</li>
+      <li data-i18n><b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 누르면 끝입니다.</li>
+    </ol>
+    <button type="button" id="install-tip-close" data-i18n>닫기</button>
+  </div>
   <main>
     <div id="landing">
       <section class="hero">
