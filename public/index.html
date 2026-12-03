@@ -3,58 +3,75 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>노스님의 맞춤 사주</title>
+  <title>노스님 재물 풀이</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet" />
+  <meta name="description" content="생년월일시와 고민 한 줄로 보는 노스님의 재물 풀이. 돈이 붙는 달, 조심할 달, 지금 시작할 일." />
+  <meta property="og:title" content="노스님 재물 풀이" />
+  <meta property="og:description" content="12달 가운데 당신의 달은 몇 월입니까" />
+  <meta property="og:image" content="/img/nosnim.jpg" />
+  <meta name="theme-color" content="#F3EEE4" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="seal-sm" aria-hidden="true">老</span>노스님 재물 풀이</a>
+    <a class="top-cta" href="#start">사주 보이기</a>
+  </header>
   <main>
     <div id="landing">
-      <header class="hero land">
-        <svg class="enso" viewBox="0 0 200 200" aria-hidden="true">
-          <path d="M100 18c47 0 82 34 82 80 0 47-36 84-84 84-45 0-80-34-80-79 0-36 22-66 56-78"
-                fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" opacity=".9" />
-        </svg>
-        <p class="eyebrow">노스님의 맞춤 사주</p>
-        <h1 class="hook"><span id="hook-year">2027</span>년,<br>당신의 돈이 들어오는 달은<br><em>이미 정해져 있습니다.</em></h1>
-        <p class="lead">생년월일시와 지금 고민 한 줄이면, 40년 사주를 봐온 노스님이<br class="wide">당신만을 위한 재물운을 풀어 드립니다.</p>
-        <a class="cta" href="#start">내 재물운 무료로 보기</a>
-      </header>
-
-      <section class="land-sec">
-        <h2 class="center">이런 걸 알려 드립니다</h2>
-        <ul class="teaser">
-          <li><span class="tag">재물운</span>올해 돈이 가장 잘 붙는 달은 <span class="blur">2027년 4월</span>입니다. 연봉 협상은…</li>
-          <li><span class="tag">조심할 일</span>당신 돈이 새는 곳은 분명합니다. <span class="blur">가까운 사람과의</span> 돈 거래…</li>
-          <li><span class="tag">시작할 일</span>이번 주 안에 시작해야 할 일이 하나 있습니다. 바로 <span class="blur">지난 성과를</span>…</li>
-        </ul>
-        <p class="note">입력하면 세 가지 모두 바로, 무료로 보여 드립니다.</p>
+      <section class="hero">
+        <div class="vert" aria-hidden="true">老僧之言</div>
+        <p class="eyebrow"><span id="hook-year">2027</span>년 재물운</p>
+        <div class="hook12"><span class="big">12</span><span class="hook12-t">달 가운데<br>당신의 달은<br>몇 월입니까</span></div>
+        <h1>돈이 붙는 달, 새는 달,<br>그리고 지금 시작할 일을<br><em>노스님이 짚어 드립니다.</em></h1>
+        <p class="lead">생년월일시와 고민 한 줄이면 충분합니다. 듣기 좋은 말보다, 지금 필요한 말을 드립니다.</p>
+        <a class="cta" href="#start">내 열두 달 보기</a>
+        <p class="sub">회원가입 없음 · 1분이면 끝납니다</p>
       </section>
-      <div class="ad-slot" data-ad-slot="landing-mid" aria-label="광고"><!-- 애드센스 승인 후 이 자리에 광고 코드(landing-mid)를 넣는다 --><span>광고</span></div>
 
-      <section class="land-sec">
-        <h2 class="center">혹시, 이런 마음이신가요?</h2>
+      <section class="sec">
+        <h2>노스님이 남길 세 마디</h2>
+        <ul class="words">
+          <li><span class="stamp" aria-hidden="true">財</span><div><p class="k">재물</p><p>돈이 가장 잘 붙는 달은 <span class="blur">사월과 구월</span>입니다. 그때까지…</p></div></li>
+          <li><span class="stamp" aria-hidden="true">戒</span><div><p class="k">조심할 일</p><p>돈이 새는 자리가 보입니다. <span class="blur">가까운 사람과의 돈 약속</span>은…</p></div></li>
+          <li><span class="stamp" aria-hidden="true">始</span><div><p class="k">지금 시작할 일</p><p>이번 주 안에 할 일이 하나 있습니다. <span class="blur">지난 성과를 정리해</span>…</p></div></li>
+        </ul>
+        <p class="note">입력하면 가려진 부분까지 바로 보여 드립니다.</p>
+      </section>
+
+      <section class="sec alt">
+        <h2>혹시, 이런 마음이신가요</h2>
         <div class="scenes">
-          <p>"월급은 그대로인데<br><b>나가는 돈만</b> 늘어요."</p>
-          <p>"이직을 해야 할지<br><b>버텨야 할지</b> 모르겠어요."</p>
-          <p>"열심히 사는데<br>왜 <b>돈이 안 모일까요?</b>"</p>
+          <p>"월급은 그대로인데 <b>나가는 돈만</b> 늘어요."</p>
+          <p>"이직을 해야 할지, <b>버텨야 할지</b> 모르겠어요."</p>
+          <p>"열심히 사는데 왜 <b>돈이 안 모일까요</b>."</p>
         </div>
-        <p class="answer">게을러서가 아닙니다.<br><b>내 돈의 흐름과 때</b>를 몰랐기 때문입니다.</p>
+        <p class="answer">게을러서가 아닙니다.<br><em>내 돈의 흐름과 때</em>를 몰랐을 뿐입니다.</p>
       </section>
 
-      <section class="land-sec monk-intro">
-        <h2 class="center">노스님이 직접 풀어 드립니다</h2>
-        <p class="monk">"어서 오십시오. 사주를 펼쳐 보면 돈이 들어오는 달과 새는 곳이 보입니다. 듣기 좋은 말보다, 지금 필요한 말을 드리겠습니다."</p>
-        <ul class="points">
-          <li><b>내 상황에 맞춘 풀이</b> 직업, 관심사, 고민 한 줄까지 반영합니다.</li>
-          <li><b>달 단위로 구체적으로</b> 좋은 달과 조심할 달을 정확히 짚습니다.</li>
-          <li><b>행동으로 끝나는 조언</b> 이번 주, 이번 달에 할 일을 알려 드립니다.</li>
-        </ul>
+      <section class="sec dark">
+        <picture>
+          <source srcset="img/nosnim.webp" type="image/webp" />
+          <img class="monk-img" src="img/nosnim.jpg" width="414" height="457" alt="산사 마당에서 미소 짓는 노스님. 어서 오십시오. 사주를 펼치면 돈이 드는 달과 새는 자리가 보입니다. 좋은 말만 드리지는 않겠습니다. 다만 쓸모 있는 말을 드리지요." />
+        </picture>
+        <p class="ai-note">노스님은 AI가 풀이하는 상담 캐릭터입니다.</p>
+        <div class="three">
+          <div><b>맞춤</b><span>직업·고민 반영</span></div>
+          <div><b>달 단위</b><span>좋은 달·조심할 달</span></div>
+          <div><b>행동</b><span>이번 주 할 일까지</span></div>
+        </div>
       </section>
 
-      <section class="land-sec">
-        <h2 class="center">상세 리포트에 담기는 것</h2>
+      <section class="sec">
+        <h2>열두 달을 먹의 농담으로</h2>
+        <p class="note left">진할수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다.</p>
+        <div class="months" id="months" aria-label="열두 달 흐름 예시"></div>
+        <p class="note">예시 화면입니다. 실제 흐름은 사주마다 다릅니다.</p>
+      </section>
+
+      <section class="sec alt">
+        <h2>상세 풀이에 담기는 것</h2>
         <ol class="toc">
           <li>한눈에 보는 나 <small>사주 원국, 오행, 한 줄 요약</small></li>
           <li>재물운 <small>돈이 들어오는 방식, 좋은 달</small></li>
@@ -64,17 +81,17 @@
           <li>행운 포인트</li>
           <li>다음 달 미리보기</li>
         </ol>
-        <p class="price">A4 5쪽 분량 PDF + 웹 리포트 · <b>무료</b></p>
+        <p class="note">웹 리포트와 A4 PDF로 드립니다.</p>
       </section>
 
-      <section class="land-sec reviews" aria-label="후기">
-        <h2 class="center">먼저 풀이를 받은 분들의 말</h2>
-        <p class="placeholder">출시 후 실제 구매 후기가 이 자리에 들어갑니다.</p>
+      <section class="sec reviews" aria-label="후기">
+        <h2>먼저 풀이를 받은 분들의 말</h2>
+        <p class="placeholder">출시 후 실제 이용 후기가 이 자리에 들어갑니다.</p>
       </section>
     </div>
 
     <form id="form" class="card" novalidate>
-      <h2 id="start" class="center">노스님께 사주 보이기</h2>
+      <h2 id="start" class="center"><span class="stamp" aria-hidden="true">財</span>노스님께 사주 보이기</h2>
       <div class="row">
         <label>이름(닉네임)<input name="name" maxlength="20" required placeholder="지수" /></label>
         <fieldset class="seg">
@@ -122,7 +139,7 @@
 
     <section id="loading" class="card center" hidden>
       <div class="spinner" aria-hidden="true"></div>
-      <p>노스님이 사주를 펼쳐 보고 계십니다… (30초~1분)</p>
+      <p class="monk-wait">노스님이 사주를 펼쳐 보고 계십니다…<br><small>30초에서 1분쯤 걸립니다.</small></p>
     </section>
 
     <section id="result" hidden>
@@ -135,27 +152,30 @@
       </div>
 
       <div class="card">
-        <h2>노스님의 핵심 세 마디</h2>
+        <h2>노스님의 세 마디</h2>
         <ul class="preview">
           <li><span class="tag">재물운</span><span id="pv-wealth"></span></li>
           <li><span class="tag">조심할 일</span><span id="pv-caution"></span></li>
           <li><span class="tag">시작할 일</span><span id="pv-start"></span></li>
         </ul>
-        <button id="unlock" class="pay">노스님의 전체 풀이 보기 (무료)</button>
+        <button id="unlock" class="pay">노스님의 전체 풀이 보기</button>
       </div>
-
-      <div class="ad-slot" data-ad-slot="result-mid" aria-label="광고"><!-- 애드센스 승인 후 이 자리에 광고 코드(result-mid)를 넣는다 --><span>광고</span></div>
       <div id="links" class="card links" hidden>
         <a id="pdf-link" class="pay-link">PDF로 저장하기</a>
         <a id="report-link" class="ghost-link" target="_blank">다시 보기 링크 열기</a>
         <p class="note">다시 보기 링크를 저장해 두면 언제든 리포트를 다시 볼 수 있어요.</p>
       </div>
       <article id="report" class="card report" hidden></article>
-      <div class="ad-slot" data-ad-slot="result-bottom" aria-label="광고"><!-- 애드센스 승인 후 이 자리에 광고 코드(result-bottom)를 넣는다 --><span>광고</span></div>
       <button id="again" class="ghost">다른 사주 보기</button>
     </section>
 
-    <footer>사주 풀이는 참고용이며, 중요한 결정은 스스로 판단하세요.</footer>
+    <footer class="biz">
+      <p class="disclaimer">사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오.<br>풀이 내용은 AI가 작성합니다.</p>
+      <p>상호 여수몽돌이 · 대표 <span data-biz="owner">오세준</span> · 사업자등록번호 599-43-01388<br>
+      통신판매업 신고번호 <span data-biz="mailorder">신고 준비 중</span><br>
+      주소 <span data-biz="address">-</span> · 연락처 <span data-biz="contact">-</span></p>
+      <p>© 여수몽돌이 · <a href="https://saju.mongdol2.com">saju.mongdol2.com</a></p>
+    </footer>
   </main>
   <script type="module" src="app.js"></script>
 </body>
