@@ -36,6 +36,43 @@ const dl = (pairs) =>
     })
     .join("")}</dl>`;
 
+/** "2027년 2월" → 언어별 달 이름. 모델이 쓴 month 대신 계산된 월운 순서를 쓴다. */
+function monthName(label, lang, short = false) {
+  const m = /^(\d{4})년 (\d{1,2})월$/.exec(String(label ?? ""));
+  if (!m) return String(label ?? "");
+  const [y, n] = [Number(m[1]), Number(m[2])];
+  if (lang === "en") return new Date(y, n - 1, 1).toLocaleString("en", { month: short ? "short" : "long", ...(short ? {} : { year: "numeric" }) });
+  if (lang === "ja") return short ? `${n}月` : `${y}年${n}月`;
+  return short ? `${n}월` : `${y}년 ${n}월`;
+}
+
+const withLabels = (monthly, flow) => monthly.slice(0, 12).map((m, i) => ({ ...m, label: flow?.months?.[i]?.label ?? m.month }));
+
+/** 열두 달 흐름을 먹 농담 막대로 한눈에. */
+function monthChart(monthly, lang) {
+  const tags = ui(lang).scoreTags;
+  return `<div class="mchart">${monthly
+    .map((m) => {
+      const s = Math.min(5, Math.max(1, Number(m.score) || 3));
+      const bar = s === 1 ? `<i class="bar seal" style="width:8%"></i>` : `<i class="bar" style="width:${s * 20}%;opacity:${(0.25 + s * 0.15).toFixed(2)}"></i>`;
+      return `<div class="mrow"><span class="ml">${esc(monthName(m.label, lang, true))}</span><span class="track">${bar}</span><span class="mt s${s}">${esc(tags[s])}</span><span class="mk">${esc(m.keyword)}</span></div>`;
+    })
+    .join("")}</div>`;
+}
+
+function monthCards(monthly, lang) {
+  return monthly
+    .map((m) => {
+      const s = Math.min(5, Math.max(1, Number(m.score) || 3));
+      return `<article class="mcard">
+      <header><span class="mname">${esc(monthName(m.label, lang))}</span><span class="dots">${"●".repeat(s)}<em>${"○".repeat(5 - s)}</em></span><span class="mkey">${esc(m.keyword)}</span></header>
+      <p>${esc(m.flow)}</p>
+      <dl class="mdl"><dt>財</dt><dd>${esc(m.money)}</dd><dt>戒</dt><dd>${esc(m.caution)}</dd><dt>始</dt><dd>${esc(m.todo)}</dd></dl>
+    </article>`;
+    })
+    .join("\n");
+}
+
 /**
  * A4 PDF용 리포트. Playwright 등으로 page.pdf()를 돌리면 그대로 PDF가 된다.
  * @param {{name: string, chart: object, flow: object, reading: object, issuedAt?: string}} data
@@ -44,6 +81,7 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   const r = reading.report;
   const L = sectionLabels(lang);
   const t = ui(lang);
+  const monthly = Array.isArray(r.monthly) ? withLabels(r.monthly, flow) : [];
   const sections = [
     [L.overview, dl([["", r.overview]])],
     [L.wealth, dl([[L.howMoneyComes, r.wealth.howMoneyComes], [L.yearFlow, r.wealth.yearFlow], [L.goodMonths, r.wealth.goodMonths], [L.howToGrow, r.wealth.howToGrow]])],
@@ -94,6 +132,28 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   dd p { margin: 1mm 0 0; }
   ol { margin: 1mm 0 0; padding-left: 6mm; }
   li { margin-bottom: 1mm; }
+  .lead { color: #57514a; font-size: 9.5pt; margin: 0 0 4mm; }
+  .mchart { border-top: 1px solid #1f1c19; }
+  .mrow { display: grid; grid-template-columns: 14mm 1fr 26mm 38mm; align-items: center; gap: 3mm; height: 11mm; border-bottom: 1px solid #d6ccb8; }
+  .ml { font: 12pt "Song Myung", serif; }
+  .track { height: 3mm; background: #e2dacb; }
+  .bar { display: block; height: 100%; background: #1f1c19; }
+  .bar.seal { background: #a8321f; opacity: 1; }
+  .mt { font-size: 9pt; color: #57514a; text-align: right; }
+  .mt.s5 { color: #1f1c19; font-weight: 700; }
+  .mt.s1 { color: #a8321f; font-weight: 700; }
+  .mk { font: 9.5pt "Gowun Batang", serif; color: #1f1c19; }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .mcard { break-inside: avoid; border: 1px solid #d6ccb8; border-radius: 1mm; padding: 3mm 4mm; background: #fbf8f1; font-size: 9.5pt; line-height: 1.7; }
+  .mcard header { display: flex; align-items: baseline; gap: 3mm; margin-bottom: 1.5mm; }
+  .mname { font: 13pt "Song Myung", serif; }
+  .dots { color: #1f1c19; font-size: 8pt; letter-spacing: .5mm; }
+  .dots em { font-style: normal; color: #c9c1b2; }
+  .mkey { margin-left: auto; color: #a8321f; font-size: 8.5pt; text-align: right; }
+  .mcard p { margin: 0 0 2mm; }
+  .mdl { display: grid; grid-template-columns: 7mm 1fr; gap: 1mm 2mm; margin: 0; }
+  .mdl dt { margin: 0; color: #a8321f; font: 11pt "Song Myung", serif; }
+  .mdl dd { font-size: 9.5pt; }
   .closing { margin-top: 8mm; }
   .disclaimer { margin-top: 6mm; font-size: 8pt; color: #57514a; text-align: center; }
 </style></head>
@@ -112,6 +172,11 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   </section>
   <p class="quote">${esc(reading.opening)}</p>
   ${sections.map(([title, body], i) => `<h2><span class="no">${seal[i + 1]}</span>${esc(title)}</h2>${body}`).join("\n  ")}
+  ${monthly.length ? `<h2><span class="no">月</span>${esc(L.monthly(flow.year))}</h2>
+  <p class="lead">${esc(L.monthlyLead)}</p>
+  ${monthChart(monthly, lang)}
+  <h2><span class="no">月</span>${esc(L.monthlyWords)}</h2>
+  <div class="mgrid">${monthCards(monthly, lang)}</div>` : ""}
   <p class="quote closing">${esc(r.closing)}</p>
   <p class="disclaimer">${esc(t.disclaimer)}<br>여수몽돌이 · saju.mongdol2.com</p>
 </body></html>`;
