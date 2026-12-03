@@ -42,7 +42,7 @@ export const UI = {
     refundLine: '전체 풀이를 열기 전 7일 이내에는 전액 환불, 열람 후에는 환불이 제한됩니다. <a href="/refund.html">환불 정책</a> · <a href="/terms.html">이용약관</a>',
     coverEyebrow: "노스님 재물 풀이", coverTitle: (name, year) => `${name} 님의<br>${year}년 사주 풀이`,
     coverSub: (image, char, gz) => `${image}, ${char} 일간 · ${gz}년`, issued: "발행", noTime: "태어난 시간 모름(시주 제외)",
-    disclaimer: "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오. 풀이 내용은 AI가 작성합니다.",
+    disclaimer: "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오. 풀이 내용은 만세력, 명리학을 토대로 AI가 작성합니다.",
     docTitle: (name, year) => `${name} 님의 ${year}년 맞춤 사주`, pdfName: (name, year) => `${name}_${year}_사주리포트.pdf`,
   },
   en: {
@@ -54,7 +54,7 @@ export const UI = {
     refundLine: 'Full refund within 7 days if the full reading has not been opened; refunds are limited once opened. <a href="/refund.html">Refund policy</a> · <a href="/terms.html">Terms</a> (Korean)',
     coverEyebrow: "Monk No's Wealth Reading", coverTitle: (name, year) => `${name}'s<br>${year} Saju Reading`,
     coverSub: (image, char, gz) => `Day Master ${char} · ${gz} year`, issued: "Issued", noTime: "Birth time unknown (hour pillar left out)",
-    disclaimer: "Readings are for reference only. Make important decisions with your own judgement. Readings are written by AI.",
+    disclaimer: "Readings are for reference only. Make important decisions with your own judgement. Readings are written by AI based on the Manseryeok (Korean saju calendar) and classical Myeongri (Four Pillars) theory.",
     docTitle: (name, year) => `${name}'s ${year} Saju Reading`, pdfName: (name, year) => `${name}_${year}_saju_report.pdf`,
   },
   ja: {
@@ -66,7 +66,7 @@ export const UI = {
     refundLine: '鑑定全文を開く前で決済から7日以内なら全額返金、閲覧後は返金が制限されます。<a href="/refund.html">返金ポリシー</a> · <a href="/terms.html">利用規約</a>（韓国語）',
     coverEyebrow: "老僧（ノスニム）の金運鑑定", coverTitle: (name, year) => `${name}さんの<br>${year}年 四柱推命鑑定`,
     coverSub: (image, char, gz) => `日主 ${char} · ${gz}年`, issued: "発行", noTime: "生まれた時刻不明（時柱なし）",
-    disclaimer: "鑑定は参考用です。大切な決断はご自身の判断でなさってください。鑑定文はAIが作成しています。",
+    disclaimer: "鑑定は参考用です。大切な決断はご自身の判断でなさってください。鑑定文は萬歳暦と命理学をもとにAIが作成しています。",
     docTitle: (name, year) => `${name}さんの${year}年 四柱推命鑑定`, pdfName: (name, year) => `${name}_${year}_鑑定レポート.pdf`,
   },
 };

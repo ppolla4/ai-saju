@@ -105,7 +105,7 @@ export const TEXT = {
   "다시 보기 링크 열기": "Open the revisit link",
   "다시 보기 링크를 저장해 두면 언제든 리포트를 다시 볼 수 있어요.": "Keep the revisit link to open your report any time.",
   "다른 사주 보기": "Read another chart",
-  "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오.<br>풀이 내용은 AI가 작성합니다.": "Readings are for reference only. Make important decisions with your own judgement.<br>Readings are written by AI."
+  "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오.<br>풀이 내용은 만세력, 명리학을 토대로 AI가 작성합니다.": "Readings are for reference only. Make important decisions with your own judgement.<br>Readings are written by AI based on the Manseryeok (Korean saju calendar) and classical Myeongri (Four Pillars) theory."
  },
  "ja": {
   "노스님 재물 풀이": "老僧の金運鑑定",
@@ -212,7 +212,7 @@ export const TEXT = {
   "다시 보기 링크 열기": "再表示リンクを開く",
   "다시 보기 링크를 저장해 두면 언제든 리포트를 다시 볼 수 있어요.": "再表示リンクを保存しておけば、いつでもレポートを見返せます。",
   "다른 사주 보기": "別の命式を見る",
-  "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오.<br>풀이 내용은 AI가 작성합니다.": "鑑定は参考用です。大切な決断はご自身の判断でなさってください。<br>鑑定文はAIが作成しています。"
+  "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오.<br>풀이 내용은 만세력, 명리학을 토대로 AI가 작성합니다.": "鑑定は参考用です。大切な決断はご自身の判断でなさってください。<br>鑑定文は萬歳暦と命理学をもとにAIが作成しています。"
  }
 };
 
