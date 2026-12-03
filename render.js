@@ -134,7 +134,7 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   li { margin-bottom: 1mm; }
   .lead { color: #57514a; font-size: 9.5pt; margin: 0 0 4mm; }
   .mchart { border-top: 1px solid #1f1c19; }
-  .mrow { display: grid; grid-template-columns: 14mm 1fr 26mm 38mm; align-items: center; gap: 3mm; height: 11mm; border-bottom: 1px solid #d6ccb8; }
+  .mrow { display: grid; grid-template-columns: 14mm 1fr 26mm 38mm; align-items: center; gap: 3mm; height: 9.5mm; border-bottom: 1px solid #d6ccb8; }
   .ml { font: 12pt "Song Myung", serif; }
   .track { height: 3mm; background: #e2dacb; }
   .bar { display: block; height: 100%; background: #1f1c19; }
@@ -143,14 +143,14 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   .mt.s5 { color: #1f1c19; font-weight: 700; }
   .mt.s1 { color: #a8321f; font-weight: 700; }
   .mk { font: 9.5pt "Gowun Batang", serif; color: #1f1c19; }
-  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
-  .mcard { break-inside: avoid; border: 1px solid #d6ccb8; border-radius: 1mm; padding: 3mm 4mm; background: #fbf8f1; font-size: 9.5pt; line-height: 1.7; }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; }
+  .mcard { break-inside: avoid; border: 1px solid #d6ccb8; border-radius: 1mm; padding: 2.5mm 3.5mm; background: #fbf8f1; font-size: 9pt; line-height: 1.6; }
   .mcard header { display: flex; align-items: baseline; gap: 3mm; margin-bottom: 1.5mm; }
   .mname { font: 13pt "Song Myung", serif; }
   .dots { color: #1f1c19; font-size: 8pt; letter-spacing: .5mm; }
   .dots em { font-style: normal; color: #c9c1b2; }
   .mkey { margin-left: auto; color: #a8321f; font-size: 8.5pt; text-align: right; }
-  .mcard p { margin: 0 0 2mm; }
+  .mcard p { margin: 0 0 1.5mm; }
   .mdl { display: grid; grid-template-columns: 7mm 1fr; gap: 1mm 2mm; margin: 0; }
   .mdl dt { margin: 0; color: #a8321f; font: 11pt "Song Myung", serif; }
   .mdl dd { font-size: 9.5pt; }
