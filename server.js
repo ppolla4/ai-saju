@@ -3,7 +3,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { calculateChart, ChartInputError, DEFAULT_RAT_HOUR_RULE, RAT_HOUR_RULES, targetYear, todayInfo, yearFlow } from "./saju.js";
 import { CITIES, DEFAULT_CITY } from "./birthtime.js";
 import { generateReading, ReadingError } from "./reading.js";
-import { loadReport, saveReport } from "./store.js";
+import { loadReport, saveReport, updateReport, purgeOld } from "./store.js";
+import { paymentConfig, confirmPayment, PaymentError } from "./payment.js";
 import { createDailyLimit } from "./limit.js";
 import { reportHtml } from "./render.js";
 import { pickLang, ui } from "./public/labels.js";
@@ -111,8 +112,13 @@ app.post("/api/reading", async (req, res) => {
     const today = todayInfo(chart._dayStem);
     const reading = await generateReading({ profile: input.profile, chart, flow, today, lang }, client);
     const { _dayStem, ...publicChart } = chart;
-    const saved = await saveReport({ name: input.profile.name, lang, profile: input.profile, chart: publicChart, flow, reading });
-    res.json({ id: saved.id, url: `/report/${saved.id}`, pdfUrl: `/report/${saved.id}.pdf`, chart: publicChart, flow, reading });
+    const saved = await saveReport({ name: input.profile.name, lang, profile: input.profile, chart: publicChart, flow, reading, paid: false });
+    const pay = paymentConfig();
+    const base = { id: saved.id, url: `/report/${saved.id}`, pdfUrl: `/report/${saved.id}.pdf`, chart: publicChart, flow };
+    if (!pay.enabled) return res.json({ ...base, reading, locked: false });
+    // 결제 전에는 맛보기(요약·여는 말·세 마디)만 내보낸다.
+    const { summary, opening, preview } = reading;
+    res.json({ ...base, reading: { summary, opening, preview }, locked: true, price: pay.price });
   } catch (err) {
     if (err instanceof ReadingError) return res.status(502).json({ error: err.message });
     if (err instanceof Anthropic.AuthenticationError) {
@@ -126,9 +132,46 @@ app.post("/api/reading", async (req, res) => {
   }
 });
 
+app.get("/api/config", (req, res) => {
+  const { enabled, price, clientKey } = paymentConfig();
+  res.json({ paymentEnabled: enabled, price, clientKey });
+});
+
+const isOpen = (record) => !paymentConfig().enabled || record.paid === true;
+
+/** 결제 승인: 토스 결제창이 successUrl로 돌려준 값을 서버에서 확인한다. orderId는 리포트 id. */
+app.post("/api/payment/confirm", async (req, res) => {
+  const { paymentKey, orderId, amount } = req.body ?? {};
+  if (typeof paymentKey !== "string" || typeof orderId !== "string") return res.status(400).json({ error: "잘못된 요청이에요." });
+  const record = await loadReport(orderId);
+  if (!record) return res.status(404).json({ error: "리포트를 찾을 수 없어요." });
+  if (record.paid) return res.json({ ok: true, id: record.id });
+  if (!paymentConfig().enabled) return res.status(400).json({ error: "결제가 아직 열려 있지 않아요." });
+  try {
+    const payment = await confirmPayment({ paymentKey, orderId, amount });
+    await updateReport(record.id, { paid: true, payment });
+    res.json({ ok: true, id: record.id });
+  } catch (err) {
+    if (err instanceof PaymentError) return res.status(402).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: "결제 확인 중 오류가 났어요. 결제가 됐다면 고객센터로 알려 주세요." });
+  }
+});
+
+/** 결제 후(또는 결제 미사용 시) 전체 풀이를 다시 불러온다. */
+app.get("/api/report/:id", async (req, res) => {
+  const record = await loadReport(req.params.id);
+  if (!record || record.purged) return res.status(404).json({ error: "리포트를 찾을 수 없어요." });
+  if (!isOpen(record)) return res.status(402).json({ error: "결제 후 볼 수 있어요.", locked: true });
+  res.json({ id: record.id, url: `/report/${record.id}`, pdfUrl: `/report/${record.id}.pdf`, chart: record.chart, flow: record.flow, reading: record.reading, lang: record.lang ?? "ko", locked: false });
+});
+
 async function findReport(id, res) {
   const record = await loadReport(id);
-  if (!record) res.status(404).send("리포트를 찾을 수 없어요.");
+  if (!record || record.purged) {
+    res.status(404).send("리포트를 찾을 수 없어요.");
+    return null;
+  }
   return record;
 }
 
@@ -138,6 +181,7 @@ app.get("/report/:file", async (req, res) => {
   const isPdf = req.params.file.endsWith(".pdf");
   const record = await findReport(req.params.file.replace(/\.pdf$/, ""), res);
   if (!record) return;
+  if (!isOpen(record)) return res.status(402).type("html").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>결제 후 열람</title><p style="font-family:sans-serif;padding:24px">결제 후 볼 수 있는 리포트예요. <a href="/">처음 화면으로</a></p>`);
   const html = reportHtml({ ...record, lang: pickLang(record.lang), issuedAt: issued(record) });
   if (!isPdf) return res.type("html").send(html);
   try {
@@ -155,6 +199,10 @@ app.get("/report/:file", async (req, res) => {
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, () => console.log(`노스님 사주 시제품: http://localhost:${port}`));
+  // 보유 기간이 지난 리포트 정리(하루 한 번).
+  const purge = () => purgeOld().catch((err) => console.error(err));
+  purge();
+  setInterval(purge, 24 * 3600 * 1000).unref();
 }
 
 export default app;

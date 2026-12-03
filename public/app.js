@@ -37,6 +37,7 @@ function applyLang(next) {
   for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
   document.title = lang === "ko" ? "노스님 재물 풀이" : TEXT[lang]["노스님 재물 풀이"];
   drawMonths();
+  payTexts();
   try { localStorage.setItem("lang", lang); } catch {}
 }
 
@@ -106,7 +107,11 @@ function el(tag, text, className) {
   return node;
 }
 
-function render({ url, pdfUrl, chart, reading }) {
+let current = null;
+
+function render(json) {
+  current = json;
+  const { url, pdfUrl, chart, reading } = json;
   $("report-link").href = url;
   $("pdf-link").href = pdfUrl;
   $("opening").textContent = reading.opening;
@@ -148,7 +153,8 @@ function render({ url, pdfUrl, chart, reading }) {
   $("pv-caution").textContent = reading.preview.caution;
   $("pv-start").textContent = reading.preview.startNow;
 
-  renderReport(reading.report);
+  if (reading.report) renderReport(reading.report);
+  payTexts();
   $("report").hidden = true;
   $("links").hidden = true;
   $("unlock").hidden = false;
@@ -210,12 +216,106 @@ function renderReport(r) {
   report.append(el("p", r.closing, "monk"));
 }
 
-$("unlock").addEventListener("click", () => {
+function reveal() {
   $("report").hidden = false;
   $("links").hidden = false;
   $("unlock").hidden = true;
+  $("pay-note").hidden = true;
   $("report").scrollIntoView({ behavior: "smooth" });
+}
+
+$("unlock").addEventListener("click", () => {
+  if (current?.locked) startPayment();
+  else reveal();
 });
+
+// ---------- 결제(토스페이먼츠) ----------
+let pay = { paymentEnabled: false, price: 9800, clientKey: null };
+
+function payTexts() {
+  const t = ui(lang);
+  const priceLine = $("price-line");
+  priceLine.hidden = !pay.paymentEnabled;
+  if (pay.paymentEnabled) priceLine.textContent = t.priceLine(pay.price);
+  if (current?.locked) {
+    $("unlock").textContent = t.payButton(pay.price);
+    $("pay-note").textContent = t.payNote;
+    $("pay-note").hidden = false;
+  }
+}
+
+function loadTossSdk() {
+  if (window.TossPayments) return Promise.resolve(window.TossPayments);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://js.tosspayments.com/v2/standard";
+    script.onload = () => resolve(window.TossPayments);
+    script.onerror = () => reject(new Error(ui(lang).payFailed));
+    document.head.append(script);
+  });
+}
+
+async function startPayment() {
+  try {
+    const TossPayments = await loadTossSdk();
+    const payment = TossPayments(pay.clientKey).payment({ customerKey: TossPayments.ANONYMOUS });
+    const back = `${location.origin}${location.pathname}`;
+    await payment.requestPayment({
+      method: "CARD",
+      amount: { currency: "KRW", value: pay.price },
+      orderId: current.id,
+      orderName: ui(lang).orderName,
+      successUrl: `${back}?pay=success`,
+      failUrl: `${back}?pay=fail`,
+    });
+  } catch (err) {
+    // 사용자가 결제창을 닫은 경우도 여기로 온다.
+    $("pay-note").textContent = err?.message || ui(lang).payFailed;
+    $("pay-note").hidden = false;
+  }
+}
+
+/** 결제창에서 돌아왔을 때: 서버 승인 → 전체 풀이 불러오기. */
+async function finishPayment() {
+  const params = new URLSearchParams(location.search);
+  const state = params.get("pay");
+  if (!state) return;
+  history.replaceState(null, "", location.pathname);
+  if (state === "fail") {
+    $("error").textContent = params.get("message") || ui(lang).payFailed;
+    $("error").hidden = false;
+    form.scrollIntoView();
+    return;
+  }
+  form.hidden = true;
+  $("landing").hidden = true;
+  $("loading").hidden = false;
+  $("loading").querySelector("p").textContent = ui(lang).paying;
+  try {
+    const body = { paymentKey: params.get("paymentKey"), orderId: params.get("orderId"), amount: Number(params.get("amount")) };
+    const ok = await fetch("/api/payment/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const okJson = await ok.json();
+    if (!ok.ok) throw new Error(okJson.error || ui(lang).payFailed);
+    const res = await fetch(`/api/report/${encodeURIComponent(body.orderId)}`);
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || ui(lang).payFailed);
+    render(json);
+    reveal();
+  } catch (err) {
+    form.hidden = false;
+    $("landing").hidden = false;
+    $("error").textContent = err.message;
+    $("error").hidden = false;
+  } finally {
+    $("loading").hidden = true;
+  }
+}
+
+fetch("/api/config")
+  .then((r) => r.json())
+  .then((c) => { pay = c; payTexts(); })
+  .catch(() => {})
+  .finally(finishPayment);
 
 $("again").addEventListener("click", () => {
   $("result").hidden = true;
