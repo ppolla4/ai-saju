@@ -224,3 +224,7 @@ footer.biz .biz-line > span { white-space: nowrap; }
 .report .mdl { display: grid; grid-template-columns: 24px 1fr; gap: 4px 8px; margin: 0; }
 .report .mdl dt { margin: 0; color: var(--hl); font: 16px var(--serif-title); }
 .report .mdl dd { margin: 0; font-size: 15px; }
+
+/* 결제 안내 한 줄 */
+#pay-note { text-wrap: balance; }
+html[lang="ko"] #pay-note, html[lang="ja"] #pay-note { white-space: nowrap; font-size: clamp(11px, 3.3vw, 13px); }
