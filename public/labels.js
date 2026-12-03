@@ -11,6 +11,8 @@ const SECTIONS = {
     concern: "내 고민에 대한 답",
     lucky: "행운 포인트", color: "색", direction: "방향", numbers: "숫자", helpers: "도움 되는 사람",
     nextMonth: "다음 달 미리보기",
+    monthly: (y) => `${y}년 열두 달 운세`, monthlyWords: "달마다 노스님의 한 마디",
+    monthlyLead: "막대가 진하고 길수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다. 절기 기준이라 각 달은 그 달 초순의 절입일부터 시작합니다.",
   },
   en: {
     overview: "You at a glance",
@@ -20,6 +22,8 @@ const SECTIONS = {
     concern: "An answer to your worry",
     lucky: "Lucky points", color: "Colour", direction: "Direction", numbers: "Numbers", helpers: "People who help you",
     nextMonth: "Next month preview",
+    monthly: (y) => `Your twelve months of ${y}`, monthlyWords: "A word from Monk No for each month",
+    monthlyLead: "The darker and longer the bar, the better money flows that month; a red seal marks a month to be careful. Months follow the solar terms, so each begins at its solar term in the first days of the month.",
   },
   ja: {
     overview: "ひと目でわかるあなた",
@@ -29,6 +33,8 @@ const SECTIONS = {
     concern: "あなたの悩みへの答え",
     lucky: "ラッキーポイント", color: "色", direction: "方角", numbers: "数字", helpers: "助けになる人",
     nextMonth: "来月のプレビュー",
+    monthly: (y) => `${y}年 十二か月の運勢`, monthlyWords: "月ごとの老僧のひとこと",
+    monthlyLead: "棒が濃く長いほどお金の流れが良い月、赤い印は注意の月です。節気基準のため、各月はその月の上旬の節入り日から始まります。",
   },
 };
 
@@ -36,6 +42,7 @@ export const UI = {
   ko: {
     pillarHeads: ["시", "일", "월", "년"], pillarSuffix: "주", unknownTime: "시간 모름", solar: "양력", lunar: "음력",
     monthLabel: (n) => `${n}월`, genericError: "오류가 났어요.",
+    scoreTags: { 5: "돈이 붙는 달", 4: "좋은 달", 3: "보통", 2: "아껴 쓸 달", 1: "戒 조심할 달" },
     payButton: (p) => `노스님의 전체 풀이 열기 · ${p.toLocaleString("ko-KR")}원`, priceLine: (p) => `전체 풀이 ${p.toLocaleString("ko-KR")}원 · 결제 즉시 웹과 PDF로`,
     payNote: "결제하면 바로 전체 풀이와 PDF가 열립니다. 디지털 콘텐츠라 열람 후에는 환불이 제한됩니다.", paying: "결제를 확인하고 있습니다…",
     payFailed: "결제가 끝나지 않았어요. 다시 시도해 주세요.", orderName: "노스님 사주 풀이",
@@ -48,6 +55,7 @@ export const UI = {
   en: {
     pillarHeads: ["Hour", "Day", "Month", "Year"], pillarSuffix: "", unknownTime: "Time unknown", solar: "Solar", lunar: "Lunar",
     monthLabel: (n) => new Date(2000, n - 1, 1).toLocaleString("en", { month: "short" }), genericError: "Something went wrong.",
+    scoreTags: { 5: "Money comes in", 4: "Good month", 3: "Steady", 2: "Spend carefully", 1: "戒 Be careful" },
     payButton: (p) => `Unlock the full reading · ₩${p.toLocaleString("en")}`, priceLine: (p) => `Full reading ₩${p.toLocaleString("en")} · web and PDF right after payment`,
     payNote: "The full reading and PDF open as soon as you pay. As digital content, refunds are limited once opened.", paying: "Confirming your payment…",
     payFailed: "The payment didn't go through. Please try again.", orderName: "Monk No Saju Reading",
@@ -60,6 +68,7 @@ export const UI = {
   ja: {
     pillarHeads: ["時", "日", "月", "年"], pillarSuffix: "柱", unknownTime: "時刻不明", solar: "新暦", lunar: "旧暦",
     monthLabel: (n) => `${n}月`, genericError: "エラーが発生しました。",
+    scoreTags: { 5: "お金が寄る月", 4: "良い月", 3: "ふつう", 2: "節約の月", 1: "戒 注意の月" },
     payButton: (p) => `老僧の鑑定をすべて見る · ${p.toLocaleString("ja")}ウォン`, priceLine: (p) => `鑑定全文 ${p.toLocaleString("ja")}ウォン · 決済後すぐWebとPDFで`,
     payNote: "決済後すぐに鑑定全文とPDFが開きます。デジタルコンテンツのため、閲覧後の返金は制限されます。", paying: "決済を確認しています…",
     payFailed: "決済が完了しませんでした。もう一度お試しください。", orderName: "老僧の四柱推命鑑定",

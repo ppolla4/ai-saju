@@ -203,3 +203,14 @@ footer.biz .biz-line > span { white-space: nowrap; }
 .install-tip ol { margin: 0 0 12px; padding-left: 20px; }
 .install-tip button { width: 100%; height: 40px; }
 #refund-line a { white-space: nowrap; }
+
+/* 열두 달 운세 카드 */
+.mcard { border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; margin: 10px 0; background: var(--paper); }
+.mcard p { margin: 0 0 8px; font-family: var(--serif); }
+.mhead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.mhead b { font: 17px var(--serif-title); font-weight: 400; }
+.mdots { font-size: 11px; letter-spacing: 1px; }
+.mkey { margin-left: auto; color: var(--accent); font: 13px var(--sans); }
+.report .mdl { display: grid; grid-template-columns: 24px 1fr; gap: 4px 8px; margin: 0; }
+.report .mdl dt { margin: 0; color: var(--accent); font: 16px var(--serif-title); }
+.report .mdl dd { margin: 0; font-size: 15px; }

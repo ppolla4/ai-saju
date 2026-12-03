@@ -182,6 +182,15 @@ function section(title, pairs) {
   return frag;
 }
 
+// "2027년 2월" → 화면 언어의 달 이름
+function monthName(label) {
+  const m = /^(\d{4})년 (\d{1,2})월$/.exec(String(label ?? ""));
+  if (!m) return String(label ?? "");
+  if (lang === "en") return new Date(Number(m[1]), Number(m[2]) - 1, 1).toLocaleString("en", { month: "long", year: "numeric" });
+  if (lang === "ja") return `${m[1]}年${Number(m[2])}月`;
+  return `${m[1]}년 ${Number(m[2])}월`;
+}
+
 function renderReport(r) {
   const L = sectionLabels(lang);
   const report = $("report");
@@ -213,6 +222,21 @@ function renderReport(r) {
     ]),
     section(`7. ${L.nextMonth}`, [["", r.nextMonth]]),
   );
+  if (Array.isArray(r.monthly) && r.monthly.length) {
+    const months = current?.flow?.months ?? [];
+    report.append(el("h3", `8. ${L.monthly(current?.flow?.year ?? "")}`));
+    for (const [i, m] of r.monthly.slice(0, 12).entries()) {
+      const card = el("div", null, "mcard");
+      const head = el("p", null, "mhead");
+      const score = Math.min(5, Math.max(1, Number(m.score) || 3));
+      head.append(el("b", monthName(months[i]?.label ?? m.month)), el("span", "●".repeat(score) + "○".repeat(5 - score), "mdots"), el("span", m.keyword, "mkey"));
+      card.append(head, el("p", m.flow));
+      const list = el("dl", null, "mdl");
+      for (const [k, v] of [["財", m.money], ["戒", m.caution], ["始", m.todo]]) list.append(el("dt", k), el("dd", v));
+      card.append(list);
+      report.append(card);
+    }
+  }
   report.append(el("p", r.closing, "monk"));
 }
 
