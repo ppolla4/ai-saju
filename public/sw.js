@@ -19,7 +19,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/report/") || url.pathname === "/healthz") return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/report/") || url.pathname.startsWith("/admin") || url.pathname === "/healthz") return;
   // 항상 서버 최신본을 먼저 쓰고, 연결이 안 될 때만 저장본을 쓴다(업데이트가 바로 보이게).
   event.respondWith(
     fetch(req)

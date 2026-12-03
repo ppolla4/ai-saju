@@ -59,6 +59,7 @@ form.timeUnknown.addEventListener("change", () => {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  track({ e: "click", name: "start" });
   $("error").hidden = true;
   const data = new FormData(form);
   const body = {
@@ -249,6 +250,7 @@ function reveal() {
 }
 
 $("unlock").addEventListener("click", () => {
+  track({ e: "click", name: current?.locked ? "pay" : "report" });
   if (current?.locked) startPayment();
   else reveal();
 });
@@ -408,11 +410,12 @@ applyLang(lang);
     deferred = e;
     btn.hidden = false;
   });
-  addEventListener("appinstalled", () => { deferred = null; btn.hidden = true; });
+  addEventListener("appinstalled", () => { deferred = null; btn.hidden = true; track({ e: "install" }); });
   // 아이폰·아이패드: 설치 창이 없어서 '공유 → 홈 화면에 추가' 안내를 띄운다.
   if (ios && !standalone) btn.hidden = false;
 
   btn.addEventListener("click", async () => {
+    track({ e: "click", name: "install" });
     if (deferred) {
       deferred.prompt();
       await deferred.userChoice.catch(() => null);
@@ -423,4 +426,27 @@ applyLang(lang);
     }
   });
   $("install-tip-close").addEventListener("click", () => { tip.hidden = true; });
+}
+
+// ---------- 방문·클릭 통계(관리자 대시보드용). 이름·생년월일 같은 입력값은 보내지 않는다. ----------
+function track(data) {
+  try {
+    const body = JSON.stringify(data);
+    if (navigator.sendBeacon?.("/api/t", new Blob([body], { type: "application/json" }))) return;
+    fetch("/api/t", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+  } catch { /* 통계는 실패해도 괜찮다 */ }
+}
+{
+  let first = true;
+  try {
+    first = !sessionStorage.getItem("nosnim-seen");
+    sessionStorage.setItem("nosnim-seen", "1");
+  } catch { /* 저장소를 못 쓰면 매번 첫 방문으로 친다 */ }
+  const params = new URLSearchParams(location.search);
+  track({
+    e: "visit", path: location.pathname, ref: document.referrer, utm: params.get("utm_source") || params.get("ref") || "",
+    first, app: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, lang,
+  });
+  $("pdf-link").addEventListener("click", () => track({ e: "click", name: "pdf" }));
+  $("report-link").addEventListener("click", () => track({ e: "click", name: "report" }));
 }
