@@ -1,6 +1,11 @@
 // 화면 문구 번역. 키는 index.html의 한국어 원문(innerHTML) 그대로다.
 export const TEXT = {
  "en": {
+  "앱 설치": "Install app",
+  "홈 화면에 노스님사주 두기": "Add Monk No to your home screen",
+  "Safari 아래쪽의 <b>공유</b> 버튼(네모에 위쪽 화살표)을 누르세요.": "In Safari, tap the <b>Share</b> button (the square with an up arrow).",
+  "<b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 누르면 끝입니다.": "Tap <b>Add to Home Screen</b>, then <b>Add</b> at the top right.",
+  "닫기": "Close",
   "노스님 재물 풀이": "Monk No's Wealth Reading",
   "사주 보이기": "Get my reading",
   "년 재물운": " Wealth Outlook",
@@ -108,6 +113,11 @@ export const TEXT = {
   "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오.<br>본 풀이는 한국천문연구원(KASI) 음양력 자료와 24절기 입절 시각에 근거한 만세력으로 사주 원국을 산출하고(출생지 경도 보정·서머타임 반영 지방평균시 기준), 명리학의 음양오행·십성 이론에 따라 AI가 해석·작성합니다.": "Readings are for reference only. Make important decisions with your own judgement.<br>The chart is computed with a Manseryeok calendar based on lunisolar data from the Korea Astronomy and Space Science Institute (KASI) and the exact onset times of the 24 solar terms (local mean time corrected for birthplace longitude and daylight saving), then interpreted and written by AI according to Myeongri theory of yin-yang, the Five Elements and the Ten Gods."
  },
  "ja": {
+  "앱 설치": "アプリを追加",
+  "홈 화면에 노스님사주 두기": "ホーム画面に老僧の鑑定を追加",
+  "Safari 아래쪽의 <b>공유</b> 버튼(네모에 위쪽 화살표)을 누르세요.": "Safari 下部の<b>共有</b>ボタン（四角に上向き矢印）をタップします。",
+  "<b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 누르면 끝입니다.": "<b>ホーム画面に追加</b>を選び、右上の<b>追加</b>をタップすれば完了です。",
+  "닫기": "閉じる",
   "노스님 재물 풀이": "老僧の金運鑑定",
   "사주 보이기": "鑑定を受ける",
   "년 재물운": "年の金運",
