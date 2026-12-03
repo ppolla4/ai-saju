@@ -351,15 +351,15 @@ function drawMonths() {
 
 applyLang(lang);
 
-// 전화번호는 수집 봇이 바로 읽지 못하게 섞어 두고, 누르면 보여 준다.
+// 전화번호는 HTML 원문에 두지 않고 섞어 둔 값을 화면에서 풀어 보여 준다(수집 봇 방지, 심사용으로 항상 표시).
 {
-  const btn = $("show-phone");
+  const slot = $("show-phone");
   const code = [46, 32, 35, 33, 58, 34, 38, 38, 34, 58, 39, 38, 39];
-  btn?.addEventListener("click", () => {
+  if (slot) {
     const tel = code.slice().reverse().map((c) => String.fromCharCode(c ^ 23)).join("");
     const link = document.createElement("a");
     link.href = `tel:${tel.replaceAll("-", "")}`;
     link.textContent = tel;
-    btn.replaceWith(link);
-  });
+    slot.replaceWith(link);
+  }
 }
