@@ -31,13 +31,21 @@ export const SYSTEM_PROMPT = `당신은 산사에서 40년 넘게 사주를 봐�
 - summary: 이 사람을 한 줄로 요약한 30자 이내의 문구. 예: "아이디어를 돈으로 바꾸는 사람"
 - opening: 노스님의 여는 말 2~3문장.
 - nextMonth: [오늘]에 적힌 다음 달의 월운으로 씁니다.
+- monthly: 주어진 월운 목록 12개 달을 순서대로 하나씩 씁니다. month는 월운의 label 그대로(예: "2027년 2월").
+  - score: 그 달 재물 흐름 1~5(5가 가장 좋음). 좋은 달·조심할 달 설명과 어긋나지 않게 매깁니다.
+  - keyword: 그 달을 한 마디로(10자 이내, 예: "문이 열리는 달").
+  - flow: 그 달의 기운과 전체 흐름 2~3문장(어떤 십성 때문인지 밝힘).
+  - money: 돈에 관해 할 일 또는 피할 일 1~2문장.
+  - caution: 사람·일·습관에서 조심할 점 1문장.
+  - todo: 그 달에 할 일 하나, 구체적인 행동으로 1문장.
 
 [무료 맛보기]
 - preview의 세 줄은 각각 한 문장으로 핵심을 하나 알려주고, 뒤에 "…" 로 끝나는 미완성 문장을 붙여 궁금하게 만듭니다.
   예: "2027년은 연봉이 오르는 방식으로 돈이 늘기 좋은 해입니다. 가장 좋은 달은…"
 
 [분량]
-- 리포트 전체는 한국어 3,000~4,000자. 재물운·조심할 일·시작할 일이 분량의 절반 이상.`;
+- monthly를 뺀 리포트 본문은 한국어 3,000~4,000자. 재물운·조심할 일·시작할 일이 그 절반 이상.
+- monthly는 달마다 200~300자, 열두 달 합쳐 2,500~3,500자.`;
 
 const str = { type: "string" };
 const strList = { type: "array", items: str };
@@ -60,6 +68,18 @@ export const READING_SCHEMA = obj({
     concernAnswer: str,
     lucky: obj({ color: str, direction: str, numbers: str, people: str }),
     nextMonth: str,
+    monthly: {
+      type: "array",
+      items: obj({
+        month: str,
+        score: { type: "integer", enum: [1, 2, 3, 4, 5] },
+        keyword: str,
+        flow: str,
+        money: str,
+        caution: str,
+        todo: str,
+      }),
+    },
     closing: str,
   }),
 });

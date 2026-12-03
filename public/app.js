@@ -162,6 +162,20 @@ function renderReport(r) {
     ]),
     section("7. 다음 달 미리보기", [["", r.nextMonth]]),
   );
+  if (Array.isArray(r.monthly) && r.monthly.length) {
+    report.append(el("h3", "8. 열두 달 운세"));
+    for (const m of r.monthly) {
+      const card = el("div", null, "mcard");
+      const head = el("p", null, "mhead");
+      const score = Math.min(5, Math.max(1, Number(m.score) || 3));
+      head.append(el("b", m.month), el("span", "●".repeat(score) + "○".repeat(5 - score), "mdots"), el("span", m.keyword, "mkey"));
+      card.append(head, el("p", m.flow));
+      const list = el("dl", null, "mdl");
+      for (const [k, v] of [["財", m.money], ["戒", m.caution], ["始", m.todo]]) list.append(el("dt", k), el("dd", v));
+      card.append(list);
+      report.append(card);
+    }
+  }
   report.append(el("p", r.closing, "monk"));
 }
 
