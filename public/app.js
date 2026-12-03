@@ -2,6 +2,14 @@ const $ = (id) => document.getElementById(id);
 const form = $("form");
 const ELEMENT_COLOR = { 목: "var(--wood)", 화: "var(--fire)", 토: "var(--earth)", 금: "var(--metal)", 수: "var(--water)" };
 
+// 윤달은 음력일 때만 고를 수 있다.
+for (const radio of form.calendar) {
+  radio.addEventListener("change", () => {
+    form.leapMonth.disabled = form.calendar.value !== "lunar";
+    if (form.leapMonth.disabled) form.leapMonth.checked = false;
+  });
+}
+
 form.timeUnknown.addEventListener("change", () => {
   form.birthTime.disabled = form.timeUnknown.checked;
 });
@@ -16,6 +24,9 @@ form.addEventListener("submit", async (event) => {
     birthDate: data.get("birthDate"),
     birthTime: form.timeUnknown.checked ? null : data.get("birthTime") || null,
     calendar: data.get("calendar"),
+    leapMonth: form.leapMonth.checked,
+    city: data.get("city"),
+    ratHourRule: data.get("ratHourRule"),
     job: data.get("job"),
     interests: data.getAll("interests"),
     concern: data.get("concern"),
@@ -78,6 +89,8 @@ function render({ url, pdfUrl, chart, reading }) {
     }
     table.append(tr);
   }
+
+  $("method").textContent = `양력 ${chart.solarDate}${chart.lunarDate ? ` · 음력 ${chart.lunarDate}` : ""} · ${chart.method}`;
 
   const elements = $("elements");
   elements.replaceChildren();

@@ -11,7 +11,13 @@ const valid = {
 
 test("정상 입력을 프로필과 생년 정보로 나눈다", () => {
   const { birth, profile } = parseInput(valid);
-  assert.deepEqual(birth, { year: 1992, month: 3, day: 15, time: "09:30", calendar: "solar" });
+  assert.deepEqual(birth, {
+    year: 1992, month: 3, day: 15, time: "09:30", calendar: "solar", leapMonth: false, city: "서울", ratHourRule: "yajasi",
+  });
+  const busan = parseInput({ ...valid, calendar: "lunar", leapMonth: true, city: "부산", ratHourRule: "jasi" }).birth;
+  assert.equal(busan.leapMonth, true);
+  assert.equal(busan.city, "부산");
+  assert.equal(busan.ratHourRule, "jasi");
   assert.equal(profile.gender, "여성");
   assert.deepEqual(profile.interests, ["돈", "이직"]);
 });

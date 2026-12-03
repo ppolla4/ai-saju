@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateChart, targetYear, todayInfo, yearFlow } from "../saju.js";
 
-test("양력 1992-03-15 09:30 → 임신 계묘 경인 신사", () => {
+test("양력 1992-03-15 09:30 서울 → 임신 계묘 경인 경진(경도 보정으로 08:58, 진시)", () => {
   const c = calculateChart({ year: 1992, month: 3, day: 15, time: "09:30", calendar: "solar" });
   assert.equal(c.pillars.year.ganzhi, "임신(壬申)");
   assert.equal(c.pillars.month.ganzhi, "계묘(癸卯)");
   assert.equal(c.pillars.day.ganzhi, "경인(庚寅)");
-  assert.equal(c.pillars.hour.ganzhi, "신사(辛巳)");
+  assert.equal(c.pillars.hour.ganzhi, "경진(庚辰)");
   assert.equal(c.dayMaster.element, "금");
   assert.equal(c.pillars.month.branch.tenGod, "정재");
   assert.equal(c.pillars.day.stem.tenGod, "일간(나)");

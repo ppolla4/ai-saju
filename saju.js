@@ -1,6 +1,8 @@
 // 만세력 계산: 생년월일시 → 사주팔자, 오행 분포, 십성, 대상 연도의 연운·월운.
 // AI는 이 결과만 받아서 풀이하고, 사주 자체를 계산하지 않는다.
 import lunar from "lunar-javascript";
+import KoreanLunarCalendar from "korean-lunar-calendar";
+import { correctBirthTime, formatClock, DEFAULT_CITY } from "./birthtime.js";
 
 const { Solar, Lunar, LunarUtil } = lunar;
 
@@ -23,30 +25,91 @@ const branchMainStem = (branch) => LunarUtil.ZHI_HIDE_GAN[branch][0];
 const elementOfStem = (stem) => ELEMENT_KO[LunarUtil.WU_XING_GAN[stem]];
 const elementOfBranch = (branch) => ELEMENT_KO[LunarUtil.WU_XING_ZHI[branch]];
 
+export const RAT_HOUR_RULES = {
+  yajasi: "야자시(밤 11시대는 그날 일주에 다음 날 자시)",
+  jasi: "자시 일변경(밤 11시부터 다음 날 일주)",
+  midnight: "자정 일변경(자정에 날짜를 바꿈)",
+};
+export const DEFAULT_RAT_HOUR_RULE = "yajasi";
+
+/** 사용자에게 그대로 보여줄 수 있는 입력 오류. */
+export class ChartInputError extends Error {}
+
+const korean = new KoreanLunarCalendar();
+const ymd = ({ year, month, day }) => `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+/** 한국천문연구원 기준 음력 → 양력. 없는 날짜(예: 그해에 없는 윤달)면 오류. */
+function lunarToSolar(year, month, day, leapMonth) {
+  const ok = korean.setLunarDate(year, month, day, leapMonth);
+  const back = ok && korean.getLunarCalendar();
+  if (!ok || back.year !== year || back.month !== month || back.day !== day || Boolean(back.intercalation) !== leapMonth) {
+    throw new ChartInputError(leapMonth ? `${year}년에는 음력 윤${month}월 ${day}일이 없어요.` : "음력 날짜를 확인해 주세요. 없는 날짜일 수 있어요.");
+  }
+  return korean.getSolarCalendar();
+}
+
+/** 양력 → 한국천문연구원 기준 음력 표기. */
+function solarToLunarText({ year, month, day }) {
+  if (!korean.setSolarDate(year, month, day)) return null;
+  const l = korean.getLunarCalendar();
+  return `${l.year}년 ${l.intercalation ? "윤" : ""}${l.month}월 ${l.day}일`;
+}
+
 /**
  * @param {object} input
  * @param {number} input.year
  * @param {number} input.month
  * @param {number} input.day
- * @param {string|null} input.time  "HH:MM" 또는 null(모름)
- * @param {"solar"|"lunar"} input.calendar
+ * @param {string|null} input.time  "HH:MM"(그때 한국 시계 시각) 또는 null(모름)
+ * @param {"solar"|"lunar"} input.calendar  음력은 한국천문연구원 기준
+ * @param {boolean} [input.leapMonth]  음력 윤달이면 true
+ * @param {string} [input.city]  태어난 도시(경도 보정용, 기본 서울)
+ * @param {"yajasi"|"jasi"|"midnight"} [input.ratHourRule]  밤 11시대 처리 방식
  */
-export function calculateChart({ year, month, day, time, calendar = "solar" }) {
+export function calculateChart({ year, month, day, time, calendar = "solar", leapMonth = false, city = DEFAULT_CITY, ratHourRule = DEFAULT_RAT_HOUR_RULE }) {
   const timeKnown = Boolean(time);
+  const rule = RAT_HOUR_RULES[ratHourRule] ? ratHourRule : DEFAULT_RAT_HOUR_RULE;
   const [hour, minute] = timeKnown ? time.split(":").map(Number) : [12, 0];
-  const solar =
-    calendar === "lunar"
-      ? Lunar.fromYmdHms(year, month, day, hour, minute, 0).getSolar()
-      : Solar.fromYmdHms(year, month, day, hour, minute, 0);
-  const eight = solar.getLunar().getEightChar();
-  const dayStem = eight.getDayGan();
+  const date = calendar === "lunar" ? lunarToSolar(year, month, day, Boolean(leapMonth)) : { year, month, day };
+  const check = Solar.fromYmd(date.year, date.month, date.day);
+  if (check.getYear() !== date.year || check.getMonth() !== date.month || check.getDay() !== date.day) {
+    throw new ChartInputError("날짜를 확인해 주세요. 없는 날짜일 수 있어요.");
+  }
+
+  const fix = correctBirthTime({ ...date, hour, minute }, city);
+  // 연·월주: 절기 시각(라이브러리는 중국 표준시 기준)과 같은 시간대로 맞춰서 판단한다.
+  const b = fix.beijing;
+  const seasonal = Solar.fromYmdHms(b.year, b.month, b.day, b.hour, b.minute, b.second).getLunar().getEightChar();
+  // 일·시주: 태어난 도시의 지방시로 판단한다.
+  const l = fix.local;
+  const eight = Solar.fromYmdHms(l.year, l.month, l.day, l.hour, l.minute, l.second).getLunar().getEightChar();
+  eight.setSect(rule === "jasi" ? 1 : 2);
+  let hourGz = eight.getTime();
+  if (rule === "midnight" && l.hour === 23) {
+    // 자정 방식: 밤 11시대도 그날 0시의 자시와 같은 천간을 쓴다.
+    hourGz = Solar.fromYmdHms(l.year, l.month, l.day, 0, 30, 0).getLunar().getEightChar().getTime();
+  }
+  const dayGz = timeKnown ? eight.getDay() : Solar.fromYmd(date.year, date.month, date.day).getLunar().getEightChar().getDay();
+  const dayStem = dayGz[0];
 
   const raw = {
-    year: eight.getYear(),
-    month: eight.getMonth(),
-    day: eight.getDay(),
-    hour: timeKnown ? eight.getTime() : null,
+    year: seasonal.getYear(),
+    month: seasonal.getMonth(),
+    day: dayGz,
+    hour: timeKnown ? hourGz : null,
   };
+
+  const lm = Math.round(fix.longitudeMinutes);
+  const method = timeKnown
+    ? [
+        fix.dst ? "서머타임 기간이라 1시간 뺌" : null,
+        fix.meridian === 127.5 ? "당시 표준시(동경 127.5도) 적용" : null,
+        `${fix.city} 경도 보정 ${lm <= 0 ? "−" : "+"}${Math.abs(lm)}분`,
+        `보정 시각 ${formatClock(l)}`,
+        RAT_HOUR_RULES[rule].split("(")[0],
+        "절기는 한국 시각 기준",
+      ].filter(Boolean).join(" · ")
+    : "태어난 시간 모름: 시주 없이 계산 · 절기는 한국 시각 기준";
 
   const pillars = {};
   const elements = { 목: 0, 화: 0, 토: 0, 금: 0, 수: 0 };
@@ -71,8 +134,11 @@ export function calculateChart({ year, month, day, time, calendar = "solar" }) {
   pillars.day.stem.tenGod = "일간(나)";
 
   return {
-    solarDate: solar.toYmd(),
+    solarDate: ymd(date),
+    lunarDate: solarToLunarText(date),
     timeKnown,
+    correctedTime: timeKnown ? formatClock(l) : null,
+    method,
     dayMaster: {
       char: `${ko(dayStem)}(${dayStem})`,
       element: elementOfStem(dayStem),

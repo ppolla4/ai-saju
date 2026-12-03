@@ -25,7 +25,8 @@ PDF 리포트와 결제 후 이메일 미리보기: `node scripts/preview.js <�
 
 | 파일 | 하는 일 |
 | --- | --- |
-| `saju.js` | 만세력 계산(`lunar-javascript`): 사주팔자, 오행 분포, 십성, 대상 연도의 연운·월운 |
+| `saju.js` | 만세력 계산(`lunar-javascript`): 사주팔자, 오행 분포, 십성, 대상 연도의 연운·월운. 음력은 한국천문연구원 기준(`korean-lunar-calendar`), 윤달·자시 방식(야자시/자시 일변경/자정) 선택, 계산 방식을 결과에 적음 |
+| `birthtime.js` | 출생 시각 보정: 서머타임(1948~1960, 1987~1988), 옛 표준시(동경 127.5도), 태어난 도시 경도. 절기는 한국 시각 기준으로 판단 |
 | `reading.js` | 노스님 시스템 프롬프트와 출력 스키마, Claude API 호출 |
 | `render.js` | PDF용 리포트 HTML(A4, 표지 + 7개 섹션)과 결제 후 발송 이메일 HTML |
 | `server.js` | `POST /api/reading` 입력 검증 → 계산 → 풀이 → 저장, `GET /report/:id`(.pdf) 리포트 다시 보기·PDF, IP당 하루 횟수 제한 |
