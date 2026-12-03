@@ -237,6 +237,9 @@ function payTexts() {
   const priceLine = $("price-line");
   priceLine.hidden = !pay.paymentEnabled;
   if (pay.paymentEnabled) priceLine.textContent = t.priceLine(pay.price);
+  const refundLine = $("refund-line");
+  refundLine.hidden = !pay.paymentEnabled;
+  if (pay.paymentEnabled) refundLine.innerHTML = t.refundLine;
   if (current?.locked) {
     $("unlock").textContent = t.payButton(pay.price);
     $("pay-note").textContent = t.payNote;
