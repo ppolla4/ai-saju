@@ -99,63 +99,63 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
 <style>
   @page { size: A4; margin: 16mm 16mm 18mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; color: #1f1c19; font: 10.5pt/1.8 "Gowun Dodum", "Zen Kaku Gothic New", sans-serif; }
+  body { margin: 0; color: #16233a; font: 10.5pt/1.8 "Gowun Dodum", "Zen Kaku Gothic New", sans-serif; }
   h1, h2, h3, .t { font-family: "Song Myung", "Gowun Batang", "Shippori Mincho", serif; font-weight: 400; }
   p, dd, li { font-family: "Gowun Batang", "Shippori Mincho", serif; }
   .cover { position: relative; height: 263mm; display: flex; flex-direction: column; justify-content: center; text-align: center;
-           background: #f3eee4; padding: 0 16mm; break-after: page; overflow: hidden; }
-  .cover .bg { position: absolute; right: -8mm; top: 6mm; font: 150pt/1 "Song Myung", serif; color: rgba(31,28,25,.05); }
-  .cover .vert { position: absolute; left: 10mm; top: 14mm; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .4em; color: #a99e8a; font: 11pt "Song Myung", serif; }
+           background: #eef2f7; padding: 0 16mm; break-after: page; overflow: hidden; }
+  .cover .bg { position: absolute; right: -8mm; top: 6mm; font: 150pt/1 "Song Myung", serif; color: rgba(22,35,58,.05); }
+  .cover .vert { position: absolute; left: 10mm; top: 14mm; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .4em; color: #8fa1b8; font: 11pt "Song Myung", serif; }
   .eyebrow { color: #a8321f; letter-spacing: .3em; font-size: 9pt; margin: 0; }
   h1 { font-size: 30pt; line-height: 1.35; margin: 6mm 0 3mm; }
-  .cover .sub { color: #57514a; margin: 0 0 10mm; }
+  .cover .sub { color: #4b596d; margin: 0 0 10mm; }
   .pillars { width: 100%; border-collapse: separate; border-spacing: 3mm 0; table-layout: fixed; text-align: center; }
-  .pillars th { font-weight: 400; font-size: 9pt; color: #57514a; padding: 1.5mm; }
-  .pillars td { border-left: 1px solid #1f1c19; border-right: 1px solid #1f1c19; padding: 2.5mm 1mm; background: #f7f3eb; }
-  .pillars tr:nth-child(2) td { border-top: 1px solid #1f1c19; }
-  .pillars tr:nth-child(3) td { border-bottom: 1px solid #1f1c19; }
+  .pillars th { font-weight: 400; font-size: 9pt; color: #4b596d; padding: 1.5mm; }
+  .pillars td { border-left: 1px solid #16233a; border-right: 1px solid #16233a; padding: 2.5mm 1mm; background: #f7f9fc; }
+  .pillars tr:nth-child(2) td { border-top: 1px solid #16233a; }
+  .pillars tr:nth-child(3) td { border-bottom: 1px solid #16233a; }
   .pillars td.me b { color: #a8321f; }
   .pillars b { display: block; font: 17pt/1.3 "Song Myung", serif; }
-  .pillars small { font-size: 8pt; color: #57514a; }
+  .pillars small { font-size: 8pt; color: #4b596d; }
   .chips { margin-top: 5mm; }
   .chips span { display: inline-block; color: #fff; font-size: 8.5pt; padding: .8mm 3mm; border-radius: 1mm; margin: 0 1mm; }
   .summary { font: 700 15pt/1.6 "Gowun Batang", serif; margin: 9mm 0 0; }
-  .stamp { display: inline-grid; place-items: center; width: 16mm; height: 16mm; margin: 8mm auto 0; background: #a8321f; color: #f3eee4;
+  .stamp { display: inline-grid; place-items: center; width: 16mm; height: 16mm; margin: 8mm auto 0; background: #a8321f; color: #eef2f7;
            font: 12pt/1.1 "Song Myung", serif; border-radius: 1mm; transform: rotate(-4deg); }
-  .meta { margin-top: 8mm; font-size: 8pt; color: #57514a; }
-  .quote { font: 12pt/1.9 "Gowun Batang", serif; background: #1f1c19; color: #f3eee4; padding: 6mm 7mm; border-radius: 1mm; margin: 0 0 6mm; }
-  h2 { display: flex; align-items: center; gap: 3mm; font-size: 16pt; margin: 8mm 0 3mm; padding-bottom: 2mm; border-bottom: 1px solid #1f1c19; break-after: avoid; }
+  .meta { margin-top: 8mm; font-size: 8pt; color: #4b596d; }
+  .quote { font: 12pt/1.9 "Gowun Batang", serif; background: #16233a; color: #eef2f7; padding: 6mm 7mm; border-radius: 1mm; margin: 0 0 6mm; }
+  h2 { display: flex; align-items: center; gap: 3mm; font-size: 16pt; margin: 8mm 0 3mm; padding-bottom: 2mm; border-bottom: 1px solid #16233a; break-after: avoid; }
   h2 .no { display: inline-grid; place-items: center; width: 9mm; height: 9mm; border: 1.5px solid #a8321f; color: #a8321f; border-radius: 1mm; font-size: 12pt; }
   .page { break-before: page; }
-  dt { font-weight: 700; margin-top: 3mm; color: #57514a; font-size: 9.5pt; break-after: avoid; }
+  dt { font-weight: 700; margin-top: 3mm; color: #4b596d; font-size: 9.5pt; break-after: avoid; }
   dd { margin: 0; break-inside: avoid; }
   dd p { margin: 1mm 0 0; }
   ol { margin: 1mm 0 0; padding-left: 6mm; }
   li { margin-bottom: 1mm; }
-  .lead { color: #57514a; font-size: 9.5pt; margin: 0 0 4mm; }
-  .mchart { border-top: 1px solid #1f1c19; }
-  .mrow { display: grid; grid-template-columns: 14mm 1fr 26mm 38mm; align-items: center; gap: 3mm; height: 9.5mm; border-bottom: 1px solid #d6ccb8; }
+  .lead { color: #4b596d; font-size: 9.5pt; margin: 0 0 4mm; }
+  .mchart { border-top: 1px solid #16233a; }
+  .mrow { display: grid; grid-template-columns: 14mm 1fr 26mm 38mm; align-items: center; gap: 3mm; height: 9.5mm; border-bottom: 1px solid #cbd6e3; }
   .ml { font: 12pt "Song Myung", serif; }
-  .track { height: 3mm; background: #e2dacb; }
-  .bar { display: block; height: 100%; background: #1f1c19; }
+  .track { height: 3mm; background: #dbe3ed; }
+  .bar { display: block; height: 100%; background: #16233a; }
   .bar.seal { background: #a8321f; opacity: 1; }
-  .mt { font-size: 9pt; color: #57514a; text-align: right; }
-  .mt.s5 { color: #1f1c19; font-weight: 700; }
+  .mt { font-size: 9pt; color: #4b596d; text-align: right; }
+  .mt.s5 { color: #16233a; font-weight: 700; }
   .mt.s1 { color: #a8321f; font-weight: 700; }
-  .mk { font: 9.5pt "Gowun Batang", serif; color: #1f1c19; }
+  .mk { font: 9.5pt "Gowun Batang", serif; color: #16233a; }
   .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; }
-  .mcard { break-inside: avoid; border: 1px solid #d6ccb8; border-radius: 1mm; padding: 2.5mm 3.5mm; background: #fbf8f1; font-size: 9pt; line-height: 1.6; }
+  .mcard { break-inside: avoid; border: 1px solid #cbd6e3; border-radius: 1mm; padding: 2.5mm 3.5mm; background: #f9fbfd; font-size: 9pt; line-height: 1.6; }
   .mcard header { display: flex; align-items: baseline; gap: 3mm; margin-bottom: 1.5mm; }
   .mname { font: 13pt "Song Myung", serif; }
-  .dots { color: #1f1c19; font-size: 8pt; letter-spacing: .5mm; }
-  .dots em { font-style: normal; color: #c9c1b2; }
+  .dots { color: #16233a; font-size: 8pt; letter-spacing: .5mm; }
+  .dots em { font-style: normal; color: #b4c0d2; }
   .mkey { margin-left: auto; color: #a8321f; font-size: 8.5pt; text-align: right; }
   .mcard p { margin: 0 0 1.5mm; }
   .mdl { display: grid; grid-template-columns: 7mm 1fr; gap: 1mm 2mm; margin: 0; }
   .mdl dt { margin: 0; color: #a8321f; font: 11pt "Song Myung", serif; }
   .mdl dd { font-size: 9.5pt; }
   .closing { margin-top: 8mm; }
-  .disclaimer { margin-top: 6mm; font-size: 8pt; color: #57514a; text-align: center; }
+  .disclaimer { margin-top: 6mm; font-size: 8pt; color: #4b596d; text-align: center; }
 </style></head>
 <body>
   <section class="cover">
@@ -191,27 +191,27 @@ export function emailHtml({ name, chart, flow, reading, reportUrl }) {
   const r = reading.report;
   const firstLine = (text) => esc(String(text).split(/(?<=[.!?。])\s/)[0]);
   const block = (tag, color, title, text) => `
-        <tr><td style="padding:14px 0;border-bottom:1px dashed #ddd4c2;">
+        <tr><td style="padding:14px 0;border-bottom:1px dashed #cfd9e5;">
           <div style="font-size:12px;font-weight:700;color:${color};margin-bottom:4px;">${tag}</div>
           <div style="font-size:15px;font-weight:700;margin-bottom:4px;">${esc(title)}</div>
-          <div style="font-size:14px;line-height:1.7;color:#3c3830;">${text}</div>
+          <div style="font-size:14px;line-height:1.7;color:#2c3a50;">${text}</div>
         </td></tr>`;
 
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)} 님, 노스님의 풀이가 도착했습니다</title></head>
-<body style="margin:0;padding:0;background:#f4efe4;">
+<body style="margin:0;padding:0;background:#eef2f7;">
 <div style="display:none;max-height:0;overflow:hidden;">${esc(reading.summary)} — ${flow.year}년 재물운과 조심할 달을 확인하세요.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe4;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f7;">
   <tr><td align="center" style="padding:24px 12px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fbf8f1;border:1px solid #ddd4c2;border-radius:12px;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#23201b;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#f9fbfd;border:1px solid #cfd9e5;border-radius:12px;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#16233a;">
       <tr><td style="padding:28px 28px 8px;text-align:center;">
         <div style="font-size:12px;letter-spacing:4px;color:#a7792b;">노스님의 맞춤 사주</div>
         <h1 style="font-family:Georgia,'Nanum Myeongjo',serif;font-size:24px;margin:10px 0 6px;">${esc(name)} 님, 풀이가 도착했습니다</h1>
-        <div style="font-size:13px;color:#6d665a;">${esc(chart.dayMaster.image)}(${esc(chart.dayMaster.char)}) 일간 · ${flow.year}년 ${esc(flow.ganzhi)}</div>
+        <div style="font-size:13px;color:#5a687c;">${esc(chart.dayMaster.image)}(${esc(chart.dayMaster.char)}) 일간 · ${flow.year}년 ${esc(flow.ganzhi)}</div>
       </td></tr>
       <tr><td style="padding:16px 28px;">
-        <div style="font-family:Georgia,'Nanum Myeongjo',serif;font-size:18px;font-weight:700;text-align:center;padding:16px;background:#f4efe4;border-radius:8px;">"${esc(reading.summary)}"</div>
+        <div style="font-family:Georgia,'Nanum Myeongjo',serif;font-size:18px;font-weight:700;text-align:center;padding:16px;background:#eef2f7;border-radius:8px;">"${esc(reading.summary)}"</div>
       </td></tr>
       <tr><td style="padding:0 28px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -222,13 +222,13 @@ export function emailHtml({ name, chart, flow, reading, reportUrl }) {
       </td></tr>
       <tr><td style="padding:24px 28px;text-align:center;">
         <a href="${esc(reportUrl)}" style="display:inline-block;background:#8a2f1d;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:8px;">전체 리포트 보기</a>
-        <div style="font-size:12px;color:#6d665a;margin-top:10px;">전체 리포트는 PDF로도 첨부해 드렸습니다.</div>
+        <div style="font-size:12px;color:#5a687c;margin-top:10px;">전체 리포트는 PDF로도 첨부해 드렸습니다.</div>
       </td></tr>
       <tr><td style="padding:0 28px 24px;">
-        <div style="font-family:Georgia,'Nanum Myeongjo',serif;font-size:14px;border-left:3px solid #a7792b;padding-left:12px;color:#3c3830;">${esc(r.closing)}</div>
+        <div style="font-family:Georgia,'Nanum Myeongjo',serif;font-size:14px;border-left:3px solid #a7792b;padding-left:12px;color:#2c3a50;">${esc(r.closing)}</div>
       </td></tr>
     </table>
-    <div style="max-width:560px;font-size:11px;color:#6d665a;line-height:1.6;padding:14px 8px;font-family:sans-serif;">
+    <div style="max-width:560px;font-size:11px;color:#5a687c;line-height:1.6;padding:14px 8px;font-family:sans-serif;">
       사주 풀이는 참고용이며, 중요한 결정은 스스로 판단하세요.<br>
       이 메일은 노스님의 맞춤 사주 결제 고객에게 발송되었습니다.
     </div>
