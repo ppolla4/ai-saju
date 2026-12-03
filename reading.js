@@ -126,7 +126,7 @@ export class ReadingError extends Error {}
  * Claude에게 풀이를 요청한다. 거절 시 서버 측 fallback이 다른 모델로 이어 쓴다.
  * @returns {Promise<object>} READING_SCHEMA 모양의 객체
  */
-export async function generateReading({ profile, chart, flow, today, lang = "ko" }, client = new Anthropic()) {
+export async function generateReading({ profile, chart, flow, today, lang = "ko" }, client = new Anthropic(), { onUsage } = {}) {
   const stream = client.beta.messages.stream({
     model: MODEL,
     max_tokens: 32000,
@@ -140,6 +140,8 @@ export async function generateReading({ profile, chart, flow, today, lang = "ko"
     messages: [{ role: "user", content: buildUserMessage({ profile, chart, flow, today, lang }) }],
   });
   const message = await stream.finalMessage();
+  // 비용 집계용: 실패한 응답도 토큰은 쓰였으니 먼저 알린다.
+  try { onUsage?.({ model: message.model, usage: message.usage, stopReason: message.stop_reason }); } catch { /* 집계 실패는 무시 */ }
 
   if (message.stop_reason === "refusal") {
     throw new ReadingError("풀이를 만들 수 없는 요청이에요. 입력 내용을 바꿔 다시 시도해 주세요.");
