@@ -33,39 +33,12 @@ const dl = (pairs) =>
     })
     .join("")}</dl>`;
 
-const SCORE_TAG = { 5: "돈이 붙는 달", 4: "좋은 달", 3: "보통", 2: "아껴 쓸 달", 1: "戒 조심할 달" };
-
-/** 열두 달 흐름을 먹 농담 막대로 한눈에. */
-function monthChart(monthly) {
-  return `<div class="mchart">${monthly
-    .map((m) => {
-      const s = Math.min(5, Math.max(1, Number(m.score) || 3));
-      const bar = s === 1 ? `<i class="bar seal" style="width:8%"></i>` : `<i class="bar" style="width:${s * 20}%;opacity:${(0.25 + s * 0.15).toFixed(2)}"></i>`;
-      return `<div class="mrow"><span class="ml">${esc(m.month.replace(/^\d{4}년 /, ""))}</span><span class="track">${bar}</span><span class="mt s${s}">${SCORE_TAG[s]}</span><span class="mk">${esc(m.keyword)}</span></div>`;
-    })
-    .join("")}</div>`;
-}
-
-function monthCards(monthly) {
-  return monthly
-    .map((m) => {
-      const s = Math.min(5, Math.max(1, Number(m.score) || 3));
-      return `<article class="mcard">
-      <header><span class="mname">${esc(m.month)}</span><span class="dots">${"●".repeat(s)}<em>${"○".repeat(5 - s)}</em></span><span class="mkey">${esc(m.keyword)}</span></header>
-      <p>${esc(m.flow)}</p>
-      <dl class="mdl"><dt>財</dt><dd>${esc(m.money)}</dd><dt>戒</dt><dd>${esc(m.caution)}</dd><dt>始</dt><dd>${esc(m.todo)}</dd></dl>
-    </article>`;
-    })
-    .join("\n");
-}
-
 /**
  * A4 PDF용 리포트. Playwright 등으로 page.pdf()를 돌리면 그대로 PDF가 된다.
  * @param {{name: string, chart: object, flow: object, reading: object, issuedAt?: string}} data
  */
 export function reportHtml({ name, chart, flow, reading, issuedAt }) {
   const r = reading.report;
-  const monthly = Array.isArray(r.monthly) ? r.monthly : [];
   const sections = [
     ["한눈에 보는 나", dl([["", r.overview]])],
     ["재물운", dl([["돈이 들어오는 방식", r.wealth.howMoneyComes], ["올해 흐름", r.wealth.yearFlow], ["좋은 달", r.wealth.goodMonths], ["맞는 돈 불리기", r.wealth.howToGrow]])],
@@ -116,28 +89,6 @@ export function reportHtml({ name, chart, flow, reading, issuedAt }) {
   dd p { margin: 1mm 0 0; }
   ol { margin: 1mm 0 0; padding-left: 6mm; }
   li { margin-bottom: 1mm; }
-  .lead { color: #57514a; font-size: 9.5pt; margin: 0 0 4mm; }
-  .mchart { border-top: 1px solid #1f1c19; }
-  .mrow { display: grid; grid-template-columns: 14mm 1fr 26mm 38mm; align-items: center; gap: 3mm; height: 11mm; border-bottom: 1px solid #d6ccb8; }
-  .ml { font: 12pt "Song Myung", serif; }
-  .track { height: 3mm; background: #e2dacb; }
-  .bar { display: block; height: 100%; background: #1f1c19; }
-  .bar.seal { background: #a8321f; opacity: 1; }
-  .mt { font-size: 9pt; color: #57514a; text-align: right; }
-  .mt.s5 { color: #1f1c19; font-weight: 700; }
-  .mt.s1 { color: #a8321f; font-weight: 700; }
-  .mk { font: 9.5pt "Gowun Batang", serif; color: #1f1c19; }
-  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
-  .mcard { break-inside: avoid; border: 1px solid #d6ccb8; border-radius: 1mm; padding: 3mm 4mm; background: #fbf8f1; font-size: 9.5pt; line-height: 1.7; }
-  .mcard header { display: flex; align-items: baseline; gap: 3mm; margin-bottom: 1.5mm; }
-  .mname { font: 13pt "Song Myung", serif; }
-  .dots { color: #1f1c19; font-size: 8pt; letter-spacing: .5mm; }
-  .dots em { font-style: normal; color: #c9c1b2; }
-  .mkey { margin-left: auto; color: #a8321f; font-size: 8.5pt; text-align: right; }
-  .mcard p { margin: 0 0 2mm; }
-  .mdl { display: grid; grid-template-columns: 7mm 1fr; gap: 1mm 2mm; margin: 0; }
-  .mdl dt { margin: 0; color: #a8321f; font: 11pt "Song Myung", serif; }
-  .mdl dd { font-size: 9.5pt; }
   .closing { margin-top: 8mm; }
   .disclaimer { margin-top: 6mm; font-size: 8pt; color: #57514a; text-align: center; }
 </style></head>
@@ -156,11 +107,6 @@ export function reportHtml({ name, chart, flow, reading, issuedAt }) {
   </section>
   <p class="quote">${esc(reading.opening)}</p>
   ${sections.map(([title, body], i) => `<h2><span class="no">${seal[i + 1]}</span>${esc(title)}</h2>${body}`).join("\n  ")}
-  ${monthly.length ? `<h2><span class="no">月</span>${flow.year}년 열두 달 운세</h2>
-  <p class="lead">막대가 진하고 길수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다. 절기 기준이라 각 달은 그 달 초순의 절입일부터 시작합니다.</p>
-  ${monthChart(monthly)}
-  <h2><span class="no">月</span>달마다 노스님의 한 마디</h2>
-  <div class="mgrid">${monthCards(monthly)}</div>` : ""}
   <p class="quote closing">${esc(r.closing)}</p>
   <p class="disclaimer">사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오. 풀이 내용은 AI가 작성합니다.<br>여수몽돌이 · saju.mongdol2.com</p>
 </body></html>`;
