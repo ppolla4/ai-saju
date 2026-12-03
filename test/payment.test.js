@@ -59,7 +59,7 @@ test("결제가 켜져 있으면 결제 전 리포트는 잠기고, 결제 후 �
     assert.equal((await fetch(`${base}/api/report/${saved.id}`)).status, 402);
     assert.equal((await fetch(`${base}/report/${saved.id}`)).status, 402);
     const cfg = await (await fetch(`${base}/api/config`)).json();
-    assert.deepEqual(cfg, { paymentEnabled: true, price: 9800, clientKey: "test_ck_x" });
+    assert.deepEqual(cfg, { paymentEnabled: true, price: 9800, clientKey: "test_ck_x", keyProblems: [] });
 
     const { updateReport } = await import("../store.js");
     await updateReport(saved.id, { paid: true });
@@ -88,4 +88,14 @@ test("1년 지난 리포트는 입력을 지우고 결제 기록만 남긴다", 
   assert.equal(kept.profile, undefined);
   assert.equal(kept.payment.totalAmount, 9800);
   assert.equal((await fetch(`${base}/report/${paidOld.id}`)).status, 404);
+});
+
+test("결제 키 점검: 공백·따옴표는 걷어 내고, 바뀐 키·위젯 키는 알려 준다", async () => {
+  const { keyProblems, paymentConfig } = await import("../payment.js");
+  assert.deepEqual(keyProblems({ TOSS_CLIENT_KEY: " test_ck_abc\n", TOSS_SECRET_KEY: '"test_sk_def"' }), []);
+  assert.equal(paymentConfig({ TOSS_CLIENT_KEY: " test_ck_abc\n", TOSS_SECRET_KEY: "test_sk_def" }).clientKey, "test_ck_abc");
+  assert.match(keyProblems({ TOSS_CLIENT_KEY: "test_sk_x", TOSS_SECRET_KEY: "test_ck_y" }).join(), /시크릿 키가 들어 있음.*클라이언트 키가 들어 있음/);
+  assert.match(keyProblems({ TOSS_CLIENT_KEY: "test_gck_x", TOSS_SECRET_KEY: "test_gsk_y" }).join(), /결제위젯 키/);
+  assert.match(keyProblems({ TOSS_CLIENT_KEY: "live_ck_x", TOSS_SECRET_KEY: "test_sk_y" }).join(), /섞여/);
+  assert.deepEqual(keyProblems({}), []);
 });
