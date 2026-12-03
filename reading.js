@@ -65,9 +65,25 @@ export const READING_SCHEMA = obj({
 });
 
 /** 사용자 메시지: 계산 결과와 입력 상황을 그대로 넘긴다. */
-export function buildUserMessage({ profile, chart, flow, today }) {
+const LANGUAGE_RULES = {
+  en: `[출력 언어: 영어]
+- 모든 문자열 필드를 자연스러운 영어로 씁니다. 한국어 문장을 섞지 않습니다.
+- 노스님은 "Monk No"입니다. 사용자는 이름만 부릅니다(예: "Alex,"). "님"은 쓰지 않습니다.
+- 말투: 정중하지만 돌려 말하지 않는 차분한 어조. 짧은 문장, 자연의 비유는 그대로.
+- 십성·오행 같은 용어는 영어로 풀어 쓰고 처음 한 번만 한자를 괄호로 붙입니다(예: "Indirect Wealth (偏財)").
+- 달 이름은 영어로 씁니다(예: "March 2027"). preview의 미완성 문장은 "…"로 끝냅니다.`,
+  ja: `[出力言語: 日本語]
+- すべての文字列フィールドを自然な日本語で書きます。韓国語を混ぜません。
+- 老僧は「老僧（ノスニム）」です。ユーザーは「名前＋さん」と呼びます。
+- 口調: 丁寧な「です・ます」調で、遠回しにせず要点から。短い文、自然のたとえはそのまま。
+- 十星・五行の用語は日本の四柱推命の用語で書きます（例: 偏財、正官、印綬）。
+- 月は「2027年3月」のように書きます。previewの未完の文は「…」で終えます。`,
+};
+
+export function buildUserMessage({ profile, chart, flow, today, lang = "ko" }) {
   const { _dayStem, ...chartForModel } = chart;
   return [
+    ...(LANGUAGE_RULES[lang] ? [LANGUAGE_RULES[lang], ""] : []),
     "아래 사람의 맞춤 사주 풀이를 써 주십시오.",
     "",
     "[오늘]",
@@ -90,7 +106,7 @@ export class ReadingError extends Error {}
  * Claude에게 풀이를 요청한다. 거절 시 서버 측 fallback이 다른 모델로 이어 쓴다.
  * @returns {Promise<object>} READING_SCHEMA 모양의 객체
  */
-export async function generateReading({ profile, chart, flow, today }, client = new Anthropic()) {
+export async function generateReading({ profile, chart, flow, today, lang = "ko" }, client = new Anthropic()) {
   const stream = client.beta.messages.stream({
     model: MODEL,
     max_tokens: 32000,
@@ -101,7 +117,7 @@ export async function generateReading({ profile, chart, flow, today }, client = 
       format: { type: "json_schema", schema: READING_SCHEMA },
     },
     system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: buildUserMessage({ profile, chart, flow, today }) }],
+    messages: [{ role: "user", content: buildUserMessage({ profile, chart, flow, today, lang }) }],
   });
   const message = await stream.finalMessage();
 
