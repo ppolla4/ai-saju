@@ -12,6 +12,14 @@ const app = express();
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || true);
 // 무료 서비스라 AI 비용을 지키기 위해 IP당 하루 풀이 횟수를 제한한다.
 const dailyLimit = createDailyLimit(Number(process.env.DAILY_LIMIT) || 3);
+// mongdol2.com, www.mongdol2.com 등 다른 주소로 들어오면 대표 주소로 보낸다.
+const CANONICAL_HOST = process.env.CANONICAL_HOST;
+app.get("/healthz", (req, res) => res.send("ok"));
+app.use((req, res, next) => {
+  if (!CANONICAL_HOST || !req.hostname || req.hostname === CANONICAL_HOST) return next();
+  if (!req.hostname.endsWith("mongdol2.com")) return next();
+  res.redirect(301, `https://${CANONICAL_HOST}${req.originalUrl}`);
+});
 app.use(express.json({ limit: "20kb" }));
 app.use(express.static("public"));
 

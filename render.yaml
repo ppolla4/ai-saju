@@ -1,0 +1,21 @@
+# Render 배포 설정(Blueprint). ANTHROPIC_API_KEY는 Render 화면에서 직접 넣는다.
+services:
+  - type: web
+    name: nosnim-saju
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /healthz
+    disk:
+      name: reports
+      mountPath: /var/data
+      sizeGB: 1
+    domains:
+      - saju.mongdol2.com
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CANONICAL_HOST
+        value: saju.mongdol2.com
+      - key: DAILY_LIMIT
+        value: "3"

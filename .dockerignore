@@ -1,0 +1,7 @@
+node_modules
+data
+preview
+server.log
+.git
+.env
+test

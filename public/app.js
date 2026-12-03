@@ -184,3 +184,21 @@ $("again").addEventListener("click", () => {
   const now = new Date();
   $("hook-year").textContent = now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
 }
+
+// 랜딩의 열두 달 예시(실제 풀이와 무관한 고정 예시).
+{
+  const flow = [2, 1, 3, 5, 3, 0, 2, 3, 5, 4, 0, 2];
+  const box = $("months");
+  flow.forEach((v, i) => {
+    const cell = el("div", null, "m");
+    const mark = el("span", v === 0 ? "戒" : null, v === 0 ? "m-seal" : "m-dot");
+    if (v !== 0) {
+      const size = 14 + v * 4;
+      mark.style.width = mark.style.height = `${size}px`;
+      mark.style.opacity = (0.18 + v * 0.16).toFixed(2);
+    }
+    cell.append(el("div", null, "m-box"), el("span", `${i + 1}월`, "m-label"));
+    cell.firstChild.append(mark);
+    box.append(cell);
+  });
+}
