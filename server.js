@@ -4,7 +4,7 @@ import { calculateChart, ChartInputError, DEFAULT_RAT_HOUR_RULE, RAT_HOUR_RULES,
 import { CITIES, DEFAULT_CITY } from "./birthtime.js";
 import { generateReading, ReadingError } from "./reading.js";
 import { loadReport, saveReport, updateReport, purgeOld } from "./store.js";
-import { paymentConfig, confirmPayment, PaymentError } from "./payment.js";
+import { paymentConfig, keyProblems, confirmPayment, PaymentError } from "./payment.js";
 import { createDailyLimit } from "./limit.js";
 import { reportHtml } from "./render.js";
 import { pickLang, ui } from "./public/labels.js";
@@ -134,7 +134,7 @@ app.post("/api/reading", async (req, res) => {
 
 app.get("/api/config", (req, res) => {
   const { enabled, price, clientKey } = paymentConfig();
-  res.json({ paymentEnabled: enabled, price, clientKey });
+  res.json({ paymentEnabled: enabled, price, clientKey, keyProblems: keyProblems() });
 });
 
 const isOpen = (record) => !paymentConfig().enabled || record.paid === true;
@@ -199,6 +199,7 @@ app.get("/report/:file", async (req, res) => {
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, () => console.log(`노스님 사주 시제품: http://localhost:${port}`));
+  for (const problem of keyProblems()) console.warn(`[결제 키 확인 필요] ${problem}`);
   // 보유 기간이 지난 리포트 정리(하루 한 번).
   const purge = () => purgeOld().catch((err) => console.error(err));
   purge();
