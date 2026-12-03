@@ -202,3 +202,4 @@ footer.biz .biz-line > span { white-space: nowrap; }
 .install-tip p { margin: 0 0 6px; }
 .install-tip ol { margin: 0 0 12px; padding-left: 20px; }
 .install-tip button { width: 100%; height: 40px; }
+#refund-line a { white-space: nowrap; }
