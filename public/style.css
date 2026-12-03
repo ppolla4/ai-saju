@@ -194,6 +194,4 @@ footer.biz a { color: var(--muted); }
 
 footer.biz .reveal { width: auto; height: auto; padding: 0 6px; font: inherit; color: var(--muted); background: transparent; border: 1px solid var(--line2); border-radius: 3px; }
 footer.biz a[href^="tel:"] { white-space: nowrap; }
-/* 주소·이메일·전화는 한 줄로. 본문 폭(560px)보다 길어서 화면 폭까지 넓혀 쓰고, 좁은 휴대폰에서만 항목 단위로 줄바꿈한다. */
-footer.biz .biz-line { width: 100vw; max-width: 900px; position: relative; left: 50%; transform: translateX(-50%); padding: 0 16px; box-sizing: border-box; }
 footer.biz .biz-line > span { white-space: nowrap; }
