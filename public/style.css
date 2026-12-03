@@ -225,6 +225,24 @@ footer.biz .biz-line > span { white-space: nowrap; }
 .report .mdl dt { margin: 0; color: var(--hl); font: 16px var(--serif-title); }
 .report .mdl dd { margin: 0; font-size: 15px; }
 
-/* 결제 안내 한 줄 */
-#pay-note { text-wrap: balance; }
-html[lang="ko"] #pay-note, html[lang="ja"] #pay-note { white-space: nowrap; font-size: clamp(11px, 3.3vw, 13px); }
+/* 한 줄 안내 문구 (결제 안내, 다시 보기 안내) */
+.one-line { text-wrap: balance; }
+html[lang="ko"] .one-line, html[lang="ja"] .one-line { white-space: nowrap; font-size: clamp(11px, 3.3vw, 13px); }
+
+/* 상단 줄: 제목·버튼이 두 줄로 깨지지 않게 */
+.topbar { gap: 8px; }
+.brand { min-width: 0; white-space: nowrap; }
+.brand > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.top-right { flex: none; }
+.top-cta, .install-btn { white-space: nowrap; }
+.lang-s { display: none; }
+@media (max-width: 480px) {
+  .topbar { padding: 10px 14px; }
+  .brand { gap: 8px; font-size: 15px; }
+  .seal-sm { width: 26px; height: 26px; font-size: 16px; }
+  .lang button { padding: 0 7px; }
+  .lang-l { display: none; }
+  .lang-s { display: inline; }
+  html[lang="en"] .brand { font-size: 13px; }
+  .top-cta { font-size: 13px; padding: 3px 8px; }
+}

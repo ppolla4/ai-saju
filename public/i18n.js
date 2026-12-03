@@ -7,7 +7,7 @@ export const TEXT = {
   "<b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 누르면 끝입니다.": "Tap <b>Add to Home Screen</b>, then <b>Add</b> at the top right.",
   "닫기": "Close",
   "노스님 재물 풀이": "Monk No's Wealth Reading",
-  "사주 보이기": "Get my reading",
+  "사주 보기": "My reading",
   "년 재물운": " Wealth Outlook",
   "달 가운데<br>당신의 달은<br>몇 월입니까": "months.<br>Which one<br>is yours?",
   "돈이 붙는 달, 새는 달,<br>그리고 지금 시작할 일을<br><em>노스님이 짚어 드립니다.</em>": "The months money comes in, the months it leaks,<br>and what to start right now —<br><em>Monk No points them out.</em>",
@@ -108,7 +108,7 @@ export const TEXT = {
   "노스님의 전체 풀이 보기": "See Monk No's full reading",
   "PDF로 저장하기": "Save as PDF",
   "다시 보기 링크 열기": "Open the revisit link",
-  "다시 보기 링크를 저장해 두면 언제든 리포트를 다시 볼 수 있어요.": "Keep the revisit link to open your report any time.",
+  "링크를 저장하면 언제든 리포트를 다시 볼 수 있어요.": "Save the link to reopen your report any time.",
   "다른 사주 보기": "Read another chart",
   "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오.<br>본 풀이는 한국천문연구원(KASI) 음양력 자료와 24절기 입절 시각에 근거한 만세력으로 사주 원국을 산출하고(출생지 경도 보정·서머타임 반영 지방평균시 기준), 명리학의 음양오행·십성 이론에 따라 AI가 해석·작성합니다.": "Readings are for reference only. Make important decisions with your own judgement.<br>The chart is computed with a Manseryeok calendar based on lunisolar data from the Korea Astronomy and Space Science Institute (KASI) and the exact onset times of the 24 solar terms (local mean time corrected for birthplace longitude and daylight saving), then interpreted and written by AI according to Myeongri theory of yin-yang, the Five Elements and the Ten Gods."
  },
@@ -119,7 +119,7 @@ export const TEXT = {
   "<b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b>를 누르면 끝입니다.": "<b>ホーム画面に追加</b>を選び、右上の<b>追加</b>をタップすれば完了です。",
   "닫기": "閉じる",
   "노스님 재물 풀이": "老僧の金運鑑定",
-  "사주 보이기": "鑑定を受ける",
+  "사주 보기": "鑑定する",
   "년 재물운": "年の金運",
   "달 가운데<br>당신의 달은<br>몇 월입니까": "か月のうち<br>あなたの月は<br>何月ですか",
   "돈이 붙는 달, 새는 달,<br>그리고 지금 시작할 일을<br><em>노스님이 짚어 드립니다.</em>": "お金が入る月、出ていく月、<br>そして今始めるべきことを<br><em>老僧がお伝えします。</em>",
@@ -220,7 +220,7 @@ export const TEXT = {
   "노스님의 전체 풀이 보기": "老僧の鑑定をすべて見る",
   "PDF로 저장하기": "PDFで保存",
   "다시 보기 링크 열기": "再表示リンクを開く",
-  "다시 보기 링크를 저장해 두면 언제든 리포트를 다시 볼 수 있어요.": "再表示リンクを保存しておけば、いつでもレポートを見返せます。",
+  "링크를 저장하면 언제든 리포트를 다시 볼 수 있어요.": "リンクを保存すれば、いつでも見返せます。",
   "다른 사주 보기": "別の命式を見る",
   "사주 풀이는 참고용입니다. 중요한 결정은 본인의 판단으로 하십시오.<br>본 풀이는 한국천문연구원(KASI) 음양력 자료와 24절기 입절 시각에 근거한 만세력으로 사주 원국을 산출하고(출생지 경도 보정·서머타임 반영 지방평균시 기준), 명리학의 음양오행·십성 이론에 따라 AI가 해석·작성합니다.": "鑑定は参考用です。大切な決断はご自身の判断でなさってください。<br>本鑑定は、韓国天文研究院（KASI）の陰陽暦資料と二十四節気の節入り時刻に基づく萬歳暦で命式を算出し（出生地の経度補正・サマータイムを反映した地方平均時基準）、命理学の陰陽五行・通変星（十星）理論に従ってAIが解釈・作成しています。"
  }
