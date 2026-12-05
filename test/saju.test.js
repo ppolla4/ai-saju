@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateChart, targetYear, todayInfo, yearFlow } from "../saju.js";
+import { calculateChart, periodStart, targetYear, todayInfo, yearFlow } from "../saju.js";
 
 test("양력 1992-03-15 09:30 서울 → 임신 계묘 경인 경진(경도 보정으로 08:58, 진시)", () => {
   const c = calculateChart({ year: 1992, month: 3, day: 15, time: "09:30", calendar: "solar" });
@@ -57,4 +57,20 @@ test("다음 달 월운: 2026년 11월 기준 12월은 경자월", () => {
   assert.equal(t.date, "2026-11-22");
   assert.equal(t.nextMonth.label, "2026년 12월");
   assert.equal(t.nextMonth.ganzhi, "경자(庚子)");
+});
+
+test("12월에 보면 그 12월부터 다음 해 1월(음력 섣달)까지 14달", () => {
+  assert.deepEqual(periodStart(new Date(2026, 11, 5)), { year: 2026, month: 12 });
+  assert.deepEqual(periodStart(new Date(2026, 10, 22)), { year: 2027, month: 1 });
+  assert.deepEqual(periodStart(new Date(2027, 2, 1)), { year: 2027, month: 1 });
+  const f = yearFlow("庚", 2027, periodStart(new Date(2026, 11, 5)));
+  assert.equal(f.year, 2027);
+  assert.equal(f.months.length, 14);
+  assert.equal(f.months[0].label, "2026년 12월");
+  assert.equal(f.months[0].ganzhi, "경자(庚子)");
+  assert.match(f.months[0].note, /병오/);
+  assert.equal(f.months[1].label, "2027년 1월");
+  assert.match(f.months[1].note, /병오/);
+  assert.equal(f.months[13].label, "2028년 1월");
+  assert.match(f.months[13].note, /음력 12월/);
 });
