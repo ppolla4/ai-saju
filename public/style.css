@@ -246,3 +246,64 @@ html[lang="ko"] .one-line, html[lang="ja"] .one-line { white-space: nowrap; font
   html[lang="en"] .brand { font-size: 13px; }
   .top-cta { font-size: 13px; padding: 3px 8px; }
 }
+
+/* 생년월일·시각 빠른 선택 단추 + 아래에서 올라오는 선택판 (picker.js) */
+.pick-field { margin-bottom: 14px; }
+.pickers { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin-top: 6px; }
+.pickers.two { grid-template-columns: 1.3fr 1fr; }
+.pick {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58px; padding: 6px 4px;
+  font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line2); border-radius: 4px; cursor: pointer;
+}
+.pick small { font-size: 12px; color: var(--muted); line-height: 1.2; }
+.pick b { font: 700 17px var(--serif); line-height: 1.4; }
+.pick.set { border-color: var(--hl); }
+.pick.set b { color: var(--hl); }
+.pick.now { outline: 2px solid var(--hl); outline-offset: 1px; }
+.pick:disabled { opacity: .4; cursor: default; }
+body.ps-open { overflow: hidden; }
+.pick-sheet { position: fixed; inset: 0; z-index: 50; }
+.ps-backdrop { position: absolute; inset: 0; background: rgba(0, 10, 12, .6); }
+.ps-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 82vh; overflow-y: auto;
+  background: linear-gradient(160deg, #063a40, #0b5a5e); border-top: 2px solid var(--accent); border-radius: 14px 14px 0 0;
+  padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .4);
+  animation: ps-up .18s ease-out;
+}
+@keyframes ps-up { from { transform: translateY(30px); opacity: .4; } }
+.ps-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ps-title { font: 19px var(--serif-title); }
+.ps-close { font: inherit; font-size: 14px; color: var(--ink); background: none; border: 1px solid var(--line2); border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+.ps-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+.ps-tabs:empty { display: none; }
+.ps-tab {
+  flex: none; font: inherit; font-size: 14px; color: var(--ink); background: var(--field); border: 1px solid var(--line2);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer;
+}
+.ps-tab.on { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+.ps-grid { display: grid; gap: 6px; }
+.ps-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.ps-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.ps-grid.cols-6 { grid-template-columns: repeat(6, 1fr); }
+.ps-grid.cols-7 { grid-template-columns: repeat(7, 1fr); }
+.ps-head { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; color: var(--hl); }
+.ps-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 4px 2px;
+  font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line2); border-radius: 4px; cursor: pointer;
+}
+.ps-btn small { font-size: 11px; color: var(--muted); line-height: 1.2; }
+.ps-btn.on { background: var(--accent); border-color: var(--hl); }
+.ps-btn.on small { color: var(--ink); }
+.ps-btn:active { transform: scale(.96); }
+.ps-extra:empty { display: none; }
+.ps-extra { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.ps-extra .ps-head { margin: 0; color: var(--muted); }
+.ps-exact { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.ps-exact .ps-btn { width: auto; }
+.ps-exact input { width: 90px; margin: 0; padding: 8px; }
+.ps-exact .ps-btn { min-height: 40px; padding: 0 16px; }
+.pick, .ps-btn, .ps-tab, .ps-close { width: auto; height: auto; box-shadow: none; letter-spacing: normal; }
+.pick, .ps-btn { width: 100%; }
+.ps-title { flex: 1; white-space: nowrap; }
+.ps-close { flex: none; }
+.pick:disabled { cursor: default; }
