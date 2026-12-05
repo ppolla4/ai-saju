@@ -49,7 +49,7 @@ function monthName(label, lang, short = false, baseYear = null) {
   return short ? `${other ? `${yy}년 ` : ""}${n}월` : `${y}년 ${n}월`;
 }
 
-const withLabels = (monthly, flow) => monthly.slice(0, 14).map((m, i) => ({ ...m, label: flow?.months?.[i]?.label ?? m.month }));
+const withLabels = (monthly, flow) => monthly.slice(0, 24).map((m, i) => ({ ...m, label: flow?.months?.[i]?.label ?? m.month }));
 
 /** 열두 달 흐름을 먹 농담 막대로 한눈에. */
 function monthChart(monthly, lang, flow) {
@@ -202,7 +202,7 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   </section>
   <p class="quote">${esc(reading.opening)}</p>
   ${sections.map(([title, body], i) => `<h2><span class="no">${seal[i + 1]}</span>${esc(title)}</h2>${body}`).join("\n  ")}
-  ${monthly.length ? `<h2><span class="no">月</span>${esc(L.monthly(flow.year, monthly.length))}</h2>
+  ${monthly.length ? `<h2><span class="no">月</span>${esc(L.monthly(monthly[0]?.label, monthly.at(-1)?.label, monthly.length))}</h2>
   <p class="lead">${esc(L.monthlyLead(monthly[0]?.label, monthly.at(-1)?.label, monthly.length))}</p>
   ${monthChart(monthly, lang, flow)}
   <h2><span class="no">月</span>${esc(L.monthlyWords)}</h2>

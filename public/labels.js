@@ -11,8 +11,8 @@ const SECTIONS = {
     concern: "내 고민에 대한 답",
     lucky: "행운 포인트", color: "색", direction: "방향", numbers: "숫자", helpers: "도움 되는 사람",
     nextMonth: "다음 달 미리보기",
-    monthly: (y, n = 13) => `${y}년 ${({ 12: "열두", 13: "열세", 14: "열네" })[n] ?? n} 달 운세`, monthlyWords: "달마다 노스님의 한 마디",
-    monthlyLead: (from, to, n) => `막대가 진하고 길수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다. ${from ?? ""}부터 음력 12월(설 전)이 든 ${to ?? ""}까지 ${n}달을 봅니다. 절기 기준이라 각 달은 그 달 초순의 절입일부터 시작합니다.`,
+    monthly: (from, to, n) => `${from ?? ""} ~ ${to ?? ""} 월별 운세`, monthlyWords: "달마다 노스님의 한 마디",
+    monthlyLead: (from, to, n) => `막대가 진하고 길수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다. ${from ?? ""}부터 ${to ?? ""}까지 ${n}달을 봅니다. 절기 기준이라 각 달은 그 달 초순의 절입일부터 시작합니다.`,
   },
   en: {
     overview: "You at a glance",
@@ -22,8 +22,8 @@ const SECTIONS = {
     concern: "An answer to your worry",
     lucky: "Lucky points", color: "Colour", direction: "Direction", numbers: "Numbers", helpers: "People who help you",
     nextMonth: "Next month preview",
-    monthly: (y, n = 13) => `Your ${({ 12: "twelve", 13: "thirteen", 14: "fourteen" })[n] ?? n} months of ${y}`, monthlyWords: "A word from Monk No for each month",
-    monthlyLead: (from, to, n) => `The darker and longer the bar, the better money flows that month; a red seal marks a month to be careful. We cover ${n} months, up to the January that holds the last lunar month before Lunar New Year. Months follow the solar terms, so each begins at its solar term in the first days of the month.`,
+    monthly: (from, to, n) => `Your ${n} months, month by month`, monthlyWords: "A word from Monk No for each month",
+    monthlyLead: (from, to, n) => `The darker and longer the bar, the better money flows that month; a red seal marks a month to be careful. We cover ${n} months. Months follow the solar terms, so each begins at its solar term in the first days of the month.`,
   },
   ja: {
     overview: "ひと目でわかるあなた",
@@ -33,8 +33,8 @@ const SECTIONS = {
     concern: "あなたの悩みへの答え",
     lucky: "ラッキーポイント", color: "色", direction: "方角", numbers: "数字", helpers: "助けになる人",
     nextMonth: "来月のプレビュー",
-    monthly: (y, n = 13) => `${y}年 ${({ 12: "十二", 13: "十三", 14: "十四" })[n] ?? n}か月の運勢`, monthlyWords: "月ごとの老僧のひとこと",
-    monthlyLead: (from, to, n) => `棒が濃く長いほどお金の流れが良い月、赤い印は注意の月です。旧暦12月（旧正月前）を含む翌年1月までの${n}か月を見ます。節気基準のため、各月はその月の上旬の節入り日から始まります。`,
+    monthly: (from, to, n) => `${n}か月の運勢`, monthlyWords: "月ごとの老僧のひとこと",
+    monthlyLead: (from, to, n) => `棒が濃く長いほどお金の流れが良い月、赤い印は注意の月です。${n}か月を見ます。節気基準のため、各月はその月の上旬の節入り日から始まります。`,
   },
 };
 

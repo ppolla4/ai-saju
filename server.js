@@ -1,6 +1,6 @@
 import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
-import { calculateChart, ChartInputError, DEFAULT_RAT_HOUR_RULE, periodStart, RAT_HOUR_RULES, targetYear, todayInfo, yearFlow } from "./saju.js";
+import { calculateChart, ChartInputError, DEFAULT_RAT_HOUR_RULE, RAT_HOUR_RULES, readingPeriod, todayInfo, yearFlow } from "./saju.js";
 import { CITIES, DEFAULT_CITY } from "./birthtime.js";
 import { generateReading, ReadingError } from "./reading.js";
 import { withMonthScores } from "./monthscore.js";
@@ -109,7 +109,8 @@ app.post("/api/reading", async (req, res) => {
     return res.status(500).json({ error: msg(lang, "nokey") });
   }
   // 달 등급·좋은 달·조심할 달은 규칙으로 고정 계산해서 AI에 넘긴다(같은 사주면 늘 같은 등급).
-  const flow = withMonthScores(yearFlow(chart._dayStem, targetYear(), periodStart()), chart);
+  const period = readingPeriod();
+  const flow = withMonthScores(yearFlow(chart._dayStem, period.year, period.from, period.to), chart);
   try {
     const today = todayInfo(chart._dayStem);
     const reading = await generateReading({ profile: input.profile, chart, flow, today, lang }, client);
