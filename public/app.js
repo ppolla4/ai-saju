@@ -232,7 +232,7 @@ function renderReport(r) {
   if (Array.isArray(r.monthly) && r.monthly.length) {
     const months = current?.flow?.months ?? [];
     report.append(el("h3", `8. ${L.monthly(current?.flow?.year ?? "")}`));
-    for (const [i, m] of r.monthly.slice(0, 12).entries()) {
+    for (const [i, m] of r.monthly.slice(0, 13).entries()) {
       const card = el("div", null, "mcard");
       const head = el("p", null, "mhead");
       const score = Math.min(5, Math.max(1, Number(m.score) || 3));

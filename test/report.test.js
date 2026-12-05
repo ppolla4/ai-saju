@@ -25,8 +25,8 @@ test("저장된 리포트는 링크로 바로 열린다", async () => {
   const html = await page.text();
   assert.match(html, /지수 님의<br>2027년 사주 풀이/);
   assert.match(html, /경\(庚\)/);
-  assert.match(html, /2027년 열두 달 운세/);
-  assert.equal((html.match(/class="mcard"/g) || []).length, 12);
+  assert.match(html, /2027년 열세 달 운세/);
+  assert.equal((html.match(/class="mcard"/g) || []).length, 13);
 });
 
 test("없는 리포트나 이상한 id는 404", async () => {

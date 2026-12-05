@@ -32,7 +32,7 @@ test("2027년 연운은 정미년, 경금 일간에게 정관", () => {
   const f = yearFlow("庚", 2027);
   assert.equal(f.ganzhi, "정미(丁未)");
   assert.equal(f.stemTenGod, "정관");
-  assert.equal(f.months.length, 12);
+  assert.equal(f.months.length, 13);
   assert.equal(f.months[0].label, "2027년 1월");
   assert.equal(f.months[0].ganzhi, "신축(辛丑)");
   assert.match(f.months[0].note, /병오/);
@@ -40,6 +40,11 @@ test("2027년 연운은 정미년, 경금 일간에게 정관", () => {
   assert.equal(f.months[1].ganzhi, "임인(壬寅)");
   assert.equal(f.months[1].note, undefined);
   assert.equal(f.months[11].label, "2027년 12월");
+  assert.equal(f.months[11].note, undefined);
+  // 마지막 달: 2028년 1월 = 음력 섣달(계축월), 설날 2028-01-27(한국 기준, 중국은 26일)
+  assert.equal(f.months[12].label, "2028년 1월");
+  assert.equal(f.months[12].ganzhi, "계축(癸丑)");
+  assert.match(f.months[12].note, /음력 12월.*정미.*2028년 1월 27일/);
 });
 
 test("11월부터는 다음 해를 본다", () => {

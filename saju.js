@@ -155,19 +155,31 @@ export function targetYear(now = new Date()) {
   return now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
 }
 
-/** 대상 연도의 연운과 월운(달력 순서 양력 1월~12월). 각 달의 간지는 그 달 15일 기준 절기 월이다. */
+/** 설날(음력 1월 1일)의 양력 날짜(한국천문연구원 기준). */
+function lunarNewYear(year) {
+  return korean.setLunarDate(year, 1, 1, false) ? korean.getSolarCalendar() : null;
+}
+
+/**
+ * 대상 연도의 연운과 월운: 양력 1월부터 음력 12월이 들어 있는 다음 해 1월까지 13달.
+ * 한국은 양력 새해와 음력 설을 모두 쇠므로, 그해의 음력 섣달(설 전날까지)까지 본다.
+ * 각 달의 간지는 그 달 15일 기준 절기 월이다.
+ */
 export function yearFlow(dayStem, year) {
   const yearGz = Solar.fromYmd(year, 6, 1).getLunar().getYearInGanZhiExact();
   const months = [];
-  for (let i = 0; i < 12; i += 1) {
-    const m = i + 1; // 1,2,...,12 (달력 순서)
-    const lunar = Solar.fromYmd(year, m, 15).getLunar();
+  const seol = lunarNewYear(year + 1);
+  for (let i = 0; i < 13; i += 1) {
+    const m = (i % 12) + 1; // 1,2,...,12, 그리고 다음 해 1월
+    const y = i < 12 ? year : year + 1;
+    const lunar = Solar.fromYmd(y, m, 15).getLunar();
     const gz = lunar.getMonthInGanZhiExact();
     // 1월(소한~입춘)은 아직 입춘 전이라 해의 간지가 지난해다.
     const monthYearGz = lunar.getYearInGanZhiExact();
     months.push({
-      label: `${year}년 ${m}월`,
-      ...(monthYearGz !== yearGz ? { note: `입춘 전이라 아직 지난해 ${ganzhiKo(monthYearGz)}년의 기운 아래에 있는 달` } : {}),
+      label: `${y}년 ${m}월`,
+      ...(i === 0 && monthYearGz !== yearGz ? { note: `입춘 전이라 아직 지난해 ${ganzhiKo(monthYearGz)}년의 기운 아래에 있는 달` } : {}),
+      ...(i === 12 ? { note: `음력 12월(섣달), ${ganzhiKo(yearGz)}년의 마지막 달${seol ? `. 설날은 ${y}년 ${seol.month}월 ${seol.day}일` : ""}` } : {}),
       ganzhi: ganzhiKo(gz),
       stemTenGod: tenGod(dayStem, gz[0]),
       branchTenGod: tenGod(dayStem, branchMainStem(gz[1])),
