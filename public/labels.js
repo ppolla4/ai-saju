@@ -123,3 +123,17 @@ export function ganzhi(text, lang) {
   if (!m) return text;
   return lang === "en" ? `${m[3]} ${ROMAN[m[1]]}-${(ROMAN[m[2]] ?? "").toLowerCase()}` : m[3];
 }
+
+/**
+ * 원국 아래 계산 방식 문구("… · … · …")를 줄 단위로 나눔.
+ * 서머타임·표준시 줄(해당될 때만) → 경도 보정·보정 시각 줄 → 기준 줄(자시·자정 규칙, 절기 기준 등).
+ * 각 항목은 화면에서 한 덩어리로 두어 "기준" 같은 글자가 따로 떨어지지 않게 함.
+ */
+export function methodLines(method) {
+  const items = String(method ?? "").split(" · ").map((s) => s.trim()).filter(Boolean);
+  const isRule = (s) => /자시|자정|절기|시간 모름/.test(s);
+  const isZone = (s) => /서머타임|표준시/.test(s);
+  const zone = items.filter(isZone);
+  const time = items.filter((s) => !isZone(s) && !isRule(s));
+  return [zone, time, items.filter(isRule)].filter((line) => line.length);
+}

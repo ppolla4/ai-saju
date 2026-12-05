@@ -1,6 +1,6 @@
 import { TEXT, ATTR } from "./i18n.js";
 import { initPicker } from "./picker.js";
-import { pickLang, sectionLabels, ui, element, tenGod, ganChar } from "./labels.js";
+import { pickLang, sectionLabels, ui, element, tenGod, ganChar, methodLines } from "./labels.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -138,7 +138,10 @@ function render(json) {
       const p = chart.pillars[key];
       const td = el("td", null, key === "day" && part === "stem" ? "me" : "");
       if (p) {
-        td.append(el("span", ganChar(p[part].char, lang), "char"), el("span", `${element(p[part].element, lang)} · ${tenGod(p[part].tenGod, lang)}`, "god"));
+        const [hanja, roman] = lang === "en" ? ganChar(p[part].char, lang).split(" ") : [ganChar(p[part].char, lang)];
+        const char = el("span", hanja, "char");
+        if (roman) char.append(el("span", roman, "roman"));
+        td.append(char, el("span", `${element(p[part].element, lang)} · ${tenGod(p[part].tenGod, lang)}`, "god"));
       } else {
         td.append(el("span", "?", "char"), el("span", t.unknownTime, "god"));
       }
@@ -147,7 +150,18 @@ function render(json) {
     table.append(tr);
   }
 
-  $("method").textContent = `${t.solar} ${chart.solarDate}${chart.lunarDate && lang === "ko" ? ` · ${t.lunar} ${chart.lunarDate}` : ""}${lang === "ko" ? ` · ${chart.method}` : ""}`;
+  const methodBox = $("method");
+  const dateLine = [`${t.solar} ${chart.solarDate}`];
+  if (chart.lunarDate && lang === "ko") dateLine.push(`${t.lunar} ${chart.lunarDate}`);
+  const methodRows = [dateLine, ...(lang === "ko" ? methodLines(chart.method) : [])];
+  methodBox.replaceChildren(...methodRows.map((items) => {
+    const row = el("span", "", "method-line");
+    items.forEach((item, i) => {
+      if (i) row.append(" · ");
+      row.append(el("span", item, "method-item"));
+    });
+    return row;
+  }));
 
   const elements = $("elements");
   elements.replaceChildren();

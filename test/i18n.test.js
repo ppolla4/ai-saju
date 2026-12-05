@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { ganChar, ganzhi, element, tenGod, pickLang } from "../public/labels.js";
+import { ganChar, ganzhi, element, tenGod, pickLang, methodLines } from "../public/labels.js";
 import { TEXT, ATTR } from "../public/i18n.js";
 import { buildUserMessage } from "../reading.js";
 import { reportHtml } from "../render.js";
@@ -52,4 +52,17 @@ test("영어 PDF 리포트는 영어 제목과 용어를 쓴다", () => {
   assert.match(html, /How money comes to you/);
   assert.match(html, /庚 Gyeong/);
   assert.match(html, /<html lang="en">/);
+});
+
+test("원국 아래 계산 방식은 서머타임 → 시각 보정 → 기준 순으로 줄을 나눈다", () => {
+  assert.deepEqual(methodLines("전주 경도 보정 −31분 · 보정 시각 10:48 · 자시 일변경 · 절기는 한국 시각 기준"), [
+    ["전주 경도 보정 −31분", "보정 시각 10:48"],
+    ["자시 일변경", "절기는 한국 시각 기준"],
+  ]);
+  assert.deepEqual(methodLines("서머타임 기간이라 1시간 뺌 · 서울 경도 보정 −32분 · 보정 시각 08:27 · 야자시 · 절기는 한국 시각 기준"), [
+    ["서머타임 기간이라 1시간 뺌"],
+    ["서울 경도 보정 −32분", "보정 시각 08:27"],
+    ["야자시", "절기는 한국 시각 기준"],
+  ]);
+  assert.deepEqual(methodLines("태어난 시간 모름: 시주 없이 계산 · 절기는 한국 시각 기준"), [["태어난 시간 모름: 시주 없이 계산", "절기는 한국 시각 기준"]]);
 });
