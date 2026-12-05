@@ -184,11 +184,16 @@ function render(json) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+const blank = (v) => typeof v !== "string" || /^(?:[\s\-–—_.…·?!x×]*|n\/?a|null|undefined|none|tbd|todo|placeholder|없음|내용 ?없음)$/i.test(v.trim());
+
 function section(title, pairs) {
   const frag = document.createDocumentFragment();
   frag.append(el("h3", title));
   const dl = el("dl");
-  for (const [label, value] of pairs) {
+  for (const [label, raw] of pairs) {
+    // 비었거나 "x" 같은 자리표시만 남은 칸은 보이지 않게 뺀다(서버가 그 조각을 다시 씀).
+    const value = Array.isArray(raw) ? raw.filter((v) => !blank(v)) : raw;
+    if (Array.isArray(value) ? !value.length : blank(value)) continue;
     if (label) dl.append(el("dt", label));
     const dd = el("dd");
     if (Array.isArray(value)) {

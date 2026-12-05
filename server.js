@@ -2,7 +2,7 @@ import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
 import { calculateChart, ChartInputError, DEFAULT_RAT_HOUR_RULE, RAT_HOUR_RULES, readingPeriod, todayInfo, yearFlow } from "./saju.js";
 import { CITIES, DEFAULT_CITY } from "./birthtime.js";
-import { startReading, planParts, mergePart, ReadingError } from "./reading.js";
+import { startReading, planParts, mergePart, blankParts, ReadingError } from "./reading.js";
 import { withMonthScores } from "./monthscore.js";
 import { loadReport, saveReport, updateReport, purgeOld } from "./store.js";
 import { paymentConfig, keyProblems, confirmPayment, PaymentError } from "./payment.js";
@@ -180,6 +180,19 @@ function resumeWriting(record) {
   return writing.get(record.id);
 }
 
+/**
+ * 다 쓴 리포트인데 칸이 비었거나 "x" 같은 자리표시만 남았으면 그 조각을 다시 쓸 차례로 돌린다.
+ * (조각을 검사하기 전에 저장된 리포트 고치기. 거듭 실패하면 MAX_RESUMES에서 멈춘다.)
+ */
+async function repairBlank(record) {
+  if (record.pending?.length || !record.today || !isOpen(record) || writing.has(record.id)) return record;
+  if ((failures.get(record.id) ?? 0) > MAX_RESUMES) return record;
+  const keys = blankParts(record.reading, record.flow);
+  if (!keys.length) return record;
+  console.warn(`[빈 칸 다시 쓰기] ${record.id}: ${keys.join(", ")}`);
+  return (await updateReport(record.id, { pending: keys })) ?? record;
+}
+
 app.get("/api/config", (req, res) => {
   const { enabled, price, clientKey } = paymentConfig();
   res.json({ paymentEnabled: enabled, price, clientKey, keyProblems: keyProblems() });
@@ -208,9 +221,10 @@ app.post("/api/payment/confirm", async (req, res) => {
 
 /** 결제 후(또는 결제 미사용 시) 전체 풀이를 다시 불러온다. */
 app.get("/api/report/:id", async (req, res) => {
-  const record = await loadReport(req.params.id);
+  let record = await loadReport(req.params.id);
   if (!record || record.purged) return res.status(404).json({ error: "리포트를 찾을 수 없어요." });
   if (!isOpen(record)) return res.status(402).json({ error: "결제 후 볼 수 있어요.", locked: true });
+  record = await repairBlank(record);
   resumeWriting(record);
   const pending = record.pending ?? [];
   res.json({ id: record.id, url: `/report/${record.id}`, pdfUrl: `/report/${record.id}.pdf`, chart: record.chart, flow: record.flow, reading: record.reading, pending, failed: writeFailed(record), lang: record.lang ?? "ko", locked: false });
@@ -234,6 +248,7 @@ app.get("/report/:file", async (req, res) => {
   let record = await findReport(req.params.file.replace(/\.pdf$/, ""), res);
   if (!record) return;
   if (!isOpen(record)) return res.status(402).type("html").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>결제 후 열람</title><p style="font-family:sans-serif;padding:24px">결제 후 볼 수 있는 리포트예요. <a href="/">처음 화면으로</a></p>`);
+  record = await repairBlank(record);
   // 아직 쓰는 조각이 있으면 다 될 때까지(최대 90초) 기다렸다가 완성본으로 만든다.
   const inProgress = resumeWriting(record);
   if (inProgress) {

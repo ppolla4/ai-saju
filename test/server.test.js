@@ -62,12 +62,12 @@ test("Claude 요청: 모든 조각이 같은 스키마·지시문·사주 데이
   assert.match(shared, /정미\(丁未\)/);
   assert.doesNotMatch(buildUserMessage({ profile, chart, flow }), /_dayStem/);
   // 합친 결과는 예전과 같은 모양
-  assert.equal(out.summary, "요약");
-  assert.equal(out.report.overview, "전체 흐름");
-  assert.equal(out.report.wealth.howToGrow, "d");
-  assert.equal(out.report.concernAnswer, "답");
-  assert.equal(out.report.nextMonth, "다음 달");
-  assert.equal(out.report.closing, "맺음말");
+  assert.equal(out.summary, "요약 한 줄");
+  assert.equal(out.report.overview, "전체 흐름 문장입니다.");
+  assert.equal(out.report.wealth.howToGrow, "불리는 법 문장입니다.");
+  assert.equal(out.report.concernAnswer, "고민 답 문장입니다.");
+  assert.equal(out.report.nextMonth, "다음 달 문장입니다.");
+  assert.equal(out.report.closing, "맺음말 문장입니다.");
   assert.equal(out.report.monthly.length, flow.months.length);
   assert.ok(out.report.monthly.every((m, i) => m.month === flow.months[i].label));
 });
@@ -98,7 +98,7 @@ test("조각이 끝날 때마다 알려 주고, 실패한 조각은 한 번 더 
   const seen = [];
   const out = await generateReading({ profile, chart, flow }, client, { onPart: (part) => seen.push(part.key) });
   assert.equal(client.calls.length, planParts(flow).length + 1);
-  assert.equal(out.report.wealth.howMoneyComes, "a");
+  assert.equal(out.report.wealth.howMoneyComes, "들어오는 길 문장입니다.");
   assert.deepEqual([...seen].sort(), planParts(flow).map((p) => p.key).sort());
 });
 
@@ -106,7 +106,7 @@ test("only로 남은 조각만 이어 쓴다", async () => {
   const client = fakeClaude();
   const out = await generateReading({ profile, chart, flow }, client, { only: ["caution", "monthly-1"] });
   assert.deepEqual(client.calls.map((p) => partOfRequest(p).kind), ["caution", "monthly"]);
-  assert.equal(out.report.concernAnswer, "답");
+  assert.equal(out.report.concernAnswer, "고민 답 문장입니다.");
   assert.equal(out.report.monthly[0], null);
   assert.ok(out.report.monthly.filter(Boolean).length > 0);
 });

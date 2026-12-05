@@ -9,13 +9,14 @@ export function partOfRequest(params) {
 }
 
 export function sampleResult({ kind, from, to }, score = 3) {
+  const t = (s) => `${s} 문장입니다.`;
   switch (kind) {
-    case "intro": return { part: kind, summary: "요약", opening: "여는 말", preview: { wealth: "w…", caution: "c…", startNow: "s…" } };
-    case "overview": return { part: kind, overview: "전체 흐름", closing: "맺음말" };
-    case "wealth": return { part: kind, wealth: { howMoneyComes: "a", yearFlow: "b", goodMonths: "c", howToGrow: "d" } };
-    case "caution": return { part: kind, caution: { months: "a", money: "b", people: "c", habits: "d" }, concernAnswer: "답" };
-    case "action": return { part: kind, startNow: { thisWeek: ["a"], thisMonth: ["b"], thisYear: "c" }, lucky: { color: "a", direction: "b", numbers: "c", people: "d" }, nextMonth: "다음 달" };
-    default: return { part: kind, monthly: Array.from({ length: to - from }, (_, i) => ({ month: `달${from + i}`, score, keyword: "k", flow: "f", money: "m", caution: "c", todo: "t" })) };
+    case "intro": return { part: kind, summary: "요약 한 줄", opening: t("여는 말"), preview: { wealth: "재물 맛보기…", caution: "조심 맛보기…", startNow: "시작 맛보기…" } };
+    case "overview": return { part: kind, overview: t("전체 흐름"), closing: t("맺음말") };
+    case "wealth": return { part: kind, wealth: { howMoneyComes: t("들어오는 길"), yearFlow: t("올해 흐름"), goodMonths: t("좋은 달"), howToGrow: t("불리는 법") } };
+    case "caution": return { part: kind, caution: { months: t("조심할 달"), money: t("돈"), people: t("사람"), habits: t("습관") }, concernAnswer: t("고민 답") };
+    case "action": return { part: kind, startNow: { thisWeek: [t("이번 주 할 일")], thisMonth: [t("이번 달 할 일")], thisYear: t("올해 안에 할 일") }, lucky: { color: "a", direction: "b", numbers: "3", people: "d" }, nextMonth: t("다음 달") };
+    default: return { part: kind, monthly: Array.from({ length: to - from }, (_, i) => ({ month: `달${from + i}`, score, keyword: "k", flow: t("흐름"), money: t("돈"), caution: t("조심"), todo: t("할 일") })) };
   }
 }
 
