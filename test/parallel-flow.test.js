@@ -8,6 +8,7 @@ import { fakeClaude, partOfRequest } from "./fake-claude.js";
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "saju-par-"));
 process.env.ANTHROPIC_API_KEY ||= "test-key";
+process.env.DAILY_LIMIT ||= "10";
 const { default: app } = await import("../server.js");
 const { loadReport } = await import("../store.js");
 
@@ -26,7 +27,7 @@ test("맛보기는 첫 조각이 끝나면 바로 오고, 나머지는 /api/repo
   const json = await res.json();
   assert.equal(res.status, 200);
   assert.equal(json.locked, false);
-  assert.equal(json.reading.summary, "요약");
+  assert.equal(json.reading.summary, "요약 한 줄");
   assert.ok(json.pending.length > 0);
 
   const pdfWhileWriting = fetch(`${base}/report/${json.id}`); // 다 될 때까지 기다렸다가 완성본
@@ -39,7 +40,7 @@ test("맛보기는 첫 조각이 끝나면 바로 오고, 나머지는 /api/repo
   assert.deepEqual(report.pending, []);
   assert.equal(report.reading.report.monthly.length, json.flow.months.length);
   assert.ok(report.reading.report.monthly.every(Boolean));
-  assert.equal(report.reading.report.wealth.howToGrow, "d");
+  assert.equal(report.reading.report.wealth.howToGrow, "불리는 법 문장입니다.");
   const page = await pdfWhileWriting;
   assert.equal(page.status, 200);
   assert.equal(((await page.text()).match(/class="mcard"/g) || []).length, json.flow.months.length);
@@ -67,6 +68,39 @@ test("조각 하나가 계속 실패하면 남은 조각으로 표시하고, 다
   for (let i = 0; i < 50 && (await loadReport(json.id)).pending.length; i += 1) await new Promise((r) => setTimeout(r, 20));
   assert.deepEqual((await loadReport(json.id)).pending, []);
   assert.deepEqual(client.calls.slice(before).map((p) => partOfRequest(p).kind), ["caution"]);
+});
+
+test("'올해 안에'가 \"x\"로 오면 그 조각을 다시 쓰고, 예전 리포트도 열 때 고친다", async () => {
+  const { sampleResult } = await import("./fake-claude.js");
+  let xCount = 0;
+  const client = fakeClaude({
+    respond: (p) => {
+      const part = partOfRequest(p);
+      if (part.kind !== "action" || xCount >= 1) return null;
+      xCount += 1;
+      const data = sampleResult(part);
+      data.startNow.thisYear = "x";
+      return { stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ result: data }) }] };
+    },
+  });
+  app.locals.anthropic = client;
+  const json = await (await post()).json();
+  for (let i = 0; i < 50 && (await loadReport(json.id)).pending.length; i += 1) await new Promise((r) => setTimeout(r, 20));
+  const record = await loadReport(json.id);
+  assert.equal(record.reading.report.startNow.thisYear, "올해 안에 할 일 문장입니다.");
+  assert.equal(client.calls.filter((p) => partOfRequest(p).kind === "action").length, 2); // 한 번 더 씀
+
+  // 이 검사 전에 'x'로 저장된 리포트는 열 때 그 조각만 다시 쓴다.
+  const { updateReport } = await import("../store.js");
+  await updateReport(json.id, (r) => ({ reading: { ...r.reading, report: { ...r.reading.report, startNow: { ...r.reading.report.startNow, thisYear: "x" } } } }));
+
+  const again = fakeClaude();
+  app.locals.anthropic = again;
+  const page = await (await fetch(`${base}/report/${json.id}`)).text();
+  assert.deepEqual(again.calls.map((p) => partOfRequest(p).kind), ["action"]);
+  assert.match(page, /올해 안에 할 일 문장입니다/);
+  assert.doesNotMatch(page, /<p>x<\/p>/);
+  assert.deepEqual((await loadReport(json.id)).pending, []);
 });
 
 test("결제가 켜져 있으면 맛보기만 내보낸다", async () => {

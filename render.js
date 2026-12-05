@@ -4,6 +4,7 @@
 const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+import { isBlank } from "./reading.js";
 import { sectionLabels, ui, element, tenGod, ganChar, ganzhi, methodLines } from "./public/labels.js";
 
 const ELEMENT_COLOR = { 목: "#4f7a43", 화: "#b8432b", 토: "#a7792b", 금: "#7d7f86", 수: "#2f5f8a" };
@@ -30,6 +31,9 @@ function elementChips(chart, lang) {
 
 const dl = (pairs) =>
   `<dl>${pairs
+    // 비었거나 "x" 같은 자리표시만 남은 칸은 보이지 않게 뺀다.
+    .map(([label, value]) => [label, Array.isArray(value) ? value.filter((v) => !isBlank(v, "lucky.")) : value])
+    .filter(([, value]) => (Array.isArray(value) ? value.length > 0 : !isBlank(value, "lucky.")))
     .map(([label, value]) => {
       const body = Array.isArray(value) ? `<ol>${value.map((v) => `<li>${esc(v)}</li>`).join("")}</ol>` : `<p>${esc(value)}</p>`;
       return `${label ? `<dt>${esc(label)}</dt>` : ""}<dd>${body}</dd>`;

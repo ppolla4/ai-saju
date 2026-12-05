@@ -49,3 +49,18 @@ test("PDF 쪽수 세기: /Type /Page만 세고 /Pages는 빼기", async () => {
   const fake = "<< /Type /Pages /Count 2 >> << /Type /Page /Parent 1 0 R >> << /Type/Page >>";
   assert.equal(countPages(Buffer.from(fake, "latin1")), 2);
 });
+
+test("빈 칸·'x' 자리표시는 PDF에 보이지 않는다", async () => {
+  const { reportHtml } = await import("../render.js");
+  const { isBlank, emptyFields } = await import("../reading.js");
+  assert.equal(isBlank("x"), true);
+  assert.equal(isBlank(" X "), true);
+  assert.equal(isBlank("…"), true);
+  assert.equal(isBlank("3·8", "lucky.numbers"), false);
+  assert.equal(isBlank("올해 안에 통장을 나누십시오."), false);
+  assert.deepEqual(emptyFields("action", { startNow: { thisWeek: ["좋은 행동입니다."], thisMonth: [], thisYear: "x" } }), ["startNow.thisMonth", "startNow.thisYear"]);
+  const reading = structuredClone(sample);
+  reading.report.startNow.thisYear = "x";
+  const html = reportHtml({ name: "지수", chart: publicChart, flow: yearFlow(_dayStem, 2027), reading, lang: "ko", issuedAt: "2026-12-05" });
+  assert.doesNotMatch(html, /<p>x<\/p>/);
+});

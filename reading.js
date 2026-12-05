@@ -282,7 +282,63 @@ async function readPart(stream, part) {
   if (part.kind === "monthly" && (!Array.isArray(data.monthly) || data.monthly.length !== part.to - part.from)) {
     throw new ReadingError("월별 풀이의 달 수가 맞지 않아요. 다시 시도해 주세요.");
   }
+  const bad = emptyFields(part.kind, data);
+  if (bad.length) {
+    console.warn(`[풀이 조각 빈 칸] ${part.key}: ${bad.join(", ")}`);
+    throw new ReadingError("풀이 일부가 비어 있어요. 다시 시도해 주세요.");
+  }
   return data;
+}
+
+// 모델이 가끔 칸을 채우지 않고 "x" 같은 자리표시만 남길 때가 있다(2026-12-05 '올해 안에' 칸).
+const PLACEHOLDER = /^(?:[\s\-–—_.…·?!x×]*|n\/?a|null|undefined|none|tbd|todo|placeholder|없음|내용 ?없음)$/i;
+// 짧아도 되는 칸(행운 정보, 달 키워드). 나머지는 문장이라 4자 미만이면 빈 칸으로 본다.
+const SHORT_OK = /^(?:lucky\.|monthly\.\d+\.(?:month|keyword)$)/;
+
+/** 값이 비었거나 자리표시뿐인지. */
+export function isBlank(value, path = "") {
+  if (typeof value !== "string") return true;
+  const t = value.trim();
+  if (PLACEHOLDER.test(t)) return true;
+  return !SHORT_OK.test(path) && [...t].length < 4;
+}
+
+/** 조각(kind)에서 비었거나 자리표시만 있는 칸의 경로 목록. */
+export function emptyFields(kind, data) {
+  const bad = [];
+  const check = (value, path) => {
+    if (Array.isArray(value)) {
+      if (!value.length) bad.push(path);
+      value.forEach((v, i) => check(v, `${path}.${i}`));
+    } else if (value && typeof value === "object") {
+      for (const [k, v] of Object.entries(value)) {
+        if (k === "score" || k === "part") continue;
+        check(v, path ? `${path}.${k}` : k);
+      }
+    } else if (isBlank(value, path)) {
+      bad.push(path);
+    }
+  };
+  check(data, "");
+  return bad;
+}
+
+/** 저장된 풀이에서 비었거나 자리표시만 남은 조각의 키 목록(다시 써야 할 조각). */
+export function blankParts(reading, flow) {
+  if (!reading || !flow) return [];
+  const r = reading.report ?? {};
+  const pick = (obj, keys) => Object.fromEntries(keys.map((k) => [k, obj?.[k]]));
+  return planParts(flow)
+    .filter((part) => {
+      if (part.kind === "intro") return emptyFields("intro", pick(reading, ["summary", "opening", "preview"])).length > 0;
+      if (part.kind === "overview") return emptyFields("overview", pick(r, ["overview", "closing"])).length > 0;
+      if (part.kind === "wealth") return emptyFields("wealth", pick(r, ["wealth"])).length > 0;
+      if (part.kind === "caution") return emptyFields("caution", pick(r, ["caution", "concernAnswer"])).length > 0;
+      if (part.kind === "action") return emptyFields("action", pick(r, ["startNow", "lucky", "nextMonth"])).length > 0;
+      const months = (r.monthly ?? []).slice(part.from, part.to);
+      return months.length !== part.to - part.from || emptyFields("monthly", { monthly: months }).length > 0;
+    })
+    .map((part) => part.key);
 }
 
 /**
