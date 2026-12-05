@@ -8,10 +8,10 @@ export const TEXT = {
   "닫기": "Close",
   "노스님 재물 풀이": "Monk No's Wealth Reading",
   "사주 보기": "My reading",
-  "달 가운데<br>당신의 달은<br>몇 월입니까": "months.<br>Which one<br>is yours?",
+  "돈이 붙는<br>당신의 달은<br>몇 월입니까": "Which month<br>brings you<br>money?",
   "돈이 붙는 달, 새는 달,<br>그리고 지금 시작할 일을<br><em>노스님이 짚어 드립니다.</em>": "The months money comes in, the months it leaks,<br>and what to start right now —<br><em>Monk No points them out.</em>",
   "생년월일시와 고민 한 줄이면 충분합니다. 듣기 좋은 말보다, 지금 필요한 말을 드립니다.": "Your birth date, birth time and one worry are enough. Not what you want to hear, but what you need to hear now.",
-  "내 열두 달 보기": "See my twelve months",
+  "내 월별 운세 보기": "See my monthly fortune",
   "회원가입 없음 · 1분이면 끝납니다": "No sign-up · Takes about a minute",
   "노스님이 남길 세 마디": "Three words from Monk No",
   "재물": "Wealth",
@@ -33,7 +33,7 @@ export const TEXT = {
   "좋은 달·조심할 달": "Good and careful months",
   "행동": "Action",
   "이번 주 할 일까지": "Down to this week",
-  "열두 달을 먹의 농담으로": "Twelve months in shades of ink",
+  "달마다의 흐름을 먹의 농담으로": "Each month in shades of ink",
   "밝을수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다.": "The brighter the dot, the better the money flow. A red seal marks a month to be careful.",
   "예시 화면입니다. 실제 흐름은 사주마다 다릅니다.": "Sample only. The real flow differs for every chart.",
   "상세 풀이에 담기는 것": "What the full reading covers",
@@ -119,10 +119,10 @@ export const TEXT = {
   "닫기": "閉じる",
   "노스님 재물 풀이": "老僧の金運鑑定",
   "사주 보기": "鑑定する",
-  "달 가운데<br>당신의 달은<br>몇 월입니까": "か月のうち<br>あなたの月は<br>何月ですか",
+  "돈이 붙는<br>당신의 달은<br>몇 월입니까": "お金が入る<br>あなたの月は<br>何月ですか",
   "돈이 붙는 달, 새는 달,<br>그리고 지금 시작할 일을<br><em>노스님이 짚어 드립니다.</em>": "お金が入る月、出ていく月、<br>そして今始めるべきことを<br><em>老僧がお伝えします。</em>",
   "생년월일시와 고민 한 줄이면 충분합니다. 듣기 좋은 말보다, 지금 필요한 말을 드립니다.": "生年月日と生まれた時刻、悩みをひと言いただければ十分です。耳に心地よい言葉より、今必要な言葉をお伝えします。",
-  "내 열두 달 보기": "私の十二か月を見る",
+  "내 월별 운세 보기": "私の月別運勢を見る",
   "회원가입 없음 · 1분이면 끝납니다": "会員登録不要 · 約1分で完了",
   "노스님이 남길 세 마디": "老僧が残す三つの言葉",
   "재물": "金運",
@@ -144,7 +144,7 @@ export const TEXT = {
   "좋은 달·조심할 달": "良い月・注意の月",
   "행동": "行動",
   "이번 주 할 일까지": "今週すべきことまで",
-  "열두 달을 먹의 농담으로": "十二か月を墨の濃淡で",
+  "달마다의 흐름을 먹의 농담으로": "月ごとの流れを墨の濃淡で",
   "밝을수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다.": "明るいほどお金の流れが良い月、赤い印は注意すべき月です。",
   "예시 화면입니다. 실제 흐름은 사주마다 다릅니다.": "サンプル画面です。実際の流れは命式ごとに異なります。",
   "상세 풀이에 담기는 것": "詳しい鑑定の内容",
@@ -229,12 +229,12 @@ export const ATTR = {
   "지수": "Alex",
   "내년에 이직해도 될까요?": "Should I change jobs next year?",
   "산사 마당에서 미소 짓는 노스님. 어서 오십시오. 사주를 펼치면 돈이 드는 달과 새는 자리가 보입니다. 좋은 말만 드리지는 않겠습니다. 다만 쓸모 있는 말을 드리지요.": "Monk No smiling in a mountain temple courtyard.",
-  "열두 달 흐름 예시": "Sample twelve-month flow"
+  "월별 흐름 예시": "Sample monthly flow"
  },
  "ja": {
   "지수": "さくら",
   "내년에 이직해도 될까요?": "来年、転職してもいいでしょうか？",
   "산사 마당에서 미소 짓는 노스님. 어서 오십시오. 사주를 펼치면 돈이 드는 달과 새는 자리가 보입니다. 좋은 말만 드리지는 않겠습니다. 다만 쓸모 있는 말을 드리지요.": "山寺の庭で微笑む老僧。",
-  "열두 달 흐름 예시": "十二か月の流れ（サンプル）"
+  "월별 흐름 예시": "月ごとの流れ（サンプル）"
  }
 };
