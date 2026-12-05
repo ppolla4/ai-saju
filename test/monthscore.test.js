@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { calculateChart, yearFlow } from "../saju.js";
 import { withMonthScores, dayMasterStrength } from "../monthscore.js";
 import { generateReading, buildUserMessage } from "../reading.js";
+import { fakeClaude, partOfRequest, sampleResult } from "./fake-claude.js";
 
 // 사용자가 두 번 뽑아 등급이 달랐던 사주: 경신·임오·경오·신사(1980-06-26 10:48)
 const birth = { year: 1980, month: 6, day: 26, time: "10:48" };
@@ -32,11 +33,8 @@ test("자시 방식만 바꿔도(사시 출생) 등급이 같다", () => {
 
 test("AI가 다른 등급을 써도 같은 사주면 결과 등급은 같다(2번 실행)", async () => {
   const flow = scored();
-  const fake = (score) => ({
-    beta: { messages: { stream: () => ({ finalMessage: async () => ({
-      stop_reason: "end_turn",
-      content: [{ type: "text", text: JSON.stringify({ summary: "x", report: { monthly: flow.months.map((m) => ({ month: m.label, score, keyword: "k" })) } }) }],
-    }) }) } },
+  const fake = (score) => fakeClaude({
+    respond: (params) => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ result: sampleResult(partOfRequest(params), score) }) }] }),
   });
   const profile = { name: "지수" };
   const a = await generateReading({ profile, chart, flow }, fake(1));
