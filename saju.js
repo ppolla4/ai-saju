@@ -155,16 +155,19 @@ export function targetYear(now = new Date()) {
   return now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
 }
 
-/** 대상 연도의 연운과 절기 기준 월운(양력 2월~다음 해 1월). */
+/** 대상 연도의 연운과 월운(달력 순서 양력 1월~12월). 각 달의 간지는 그 달 15일 기준 절기 월이다. */
 export function yearFlow(dayStem, year) {
   const yearGz = Solar.fromYmd(year, 6, 1).getLunar().getYearInGanZhiExact();
   const months = [];
   for (let i = 0; i < 12; i += 1) {
-    const m = ((1 + i) % 12) + 1; // 2,3,...,12,1
-    const y = m === 1 ? year + 1 : year;
-    const gz = Solar.fromYmd(y, m, 15).getLunar().getMonthInGanZhiExact();
+    const m = i + 1; // 1,2,...,12 (달력 순서)
+    const lunar = Solar.fromYmd(year, m, 15).getLunar();
+    const gz = lunar.getMonthInGanZhiExact();
+    // 1월(소한~입춘)은 아직 입춘 전이라 해의 간지가 지난해다.
+    const monthYearGz = lunar.getYearInGanZhiExact();
     months.push({
-      label: `${y}년 ${m}월`,
+      label: `${year}년 ${m}월`,
+      ...(monthYearGz !== yearGz ? { note: `입춘 전이라 아직 지난해 ${ganzhiKo(monthYearGz)}년의 기운 아래에 있는 달` } : {}),
       ganzhi: ganzhiKo(gz),
       stemTenGod: tenGod(dayStem, gz[0]),
       branchTenGod: tenGod(dayStem, branchMainStem(gz[1])),

@@ -33,8 +33,13 @@ test("2027년 연운은 정미년, 경금 일간에게 정관", () => {
   assert.equal(f.ganzhi, "정미(丁未)");
   assert.equal(f.stemTenGod, "정관");
   assert.equal(f.months.length, 12);
-  assert.equal(f.months[0].label, "2027년 2월");
-  assert.equal(f.months[11].label, "2028년 1월");
+  assert.equal(f.months[0].label, "2027년 1월");
+  assert.equal(f.months[0].ganzhi, "신축(辛丑)");
+  assert.match(f.months[0].note, /병오/);
+  assert.equal(f.months[1].label, "2027년 2월");
+  assert.equal(f.months[1].ganzhi, "임인(壬寅)");
+  assert.equal(f.months[1].note, undefined);
+  assert.equal(f.months[11].label, "2027년 12월");
 });
 
 test("11월부터는 다음 해를 본다", () => {
