@@ -37,25 +37,29 @@ const dl = (pairs) =>
     .join("")}</dl>`;
 
 /** "2027년 2월" → 언어별 달 이름. 모델이 쓴 month 대신 계산된 월운 순서를 쓴다. */
-function monthName(label, lang, short = false) {
+/** short=true면 달만(baseYear와 다른 해면 "28년 1월"처럼 해를 짧게 붙임). */
+function monthName(label, lang, short = false, baseYear = null) {
   const m = /^(\d{4})년 (\d{1,2})월$/.exec(String(label ?? ""));
   if (!m) return String(label ?? "");
   const [y, n] = [Number(m[1]), Number(m[2])];
-  if (lang === "en") return new Date(y, n - 1, 1).toLocaleString("en", { month: short ? "short" : "long", ...(short ? {} : { year: "numeric" }) });
-  if (lang === "ja") return short ? `${n}月` : `${y}年${n}月`;
-  return short ? `${n}월` : `${y}년 ${n}월`;
+  const other = short && baseYear != null && y !== baseYear;
+  const yy = String(y).slice(2);
+  if (lang === "en") return new Date(y, n - 1, 1).toLocaleString("en", { month: short ? "short" : "long", ...(short ? {} : { year: "numeric" }) }) + (other ? ` '${yy}` : "");
+  if (lang === "ja") return short ? `${other ? `${yy}年` : ""}${n}月` : `${y}年${n}月`;
+  return short ? `${other ? `${yy}년 ` : ""}${n}월` : `${y}년 ${n}월`;
 }
 
-const withLabels = (monthly, flow) => monthly.slice(0, 12).map((m, i) => ({ ...m, label: flow?.months?.[i]?.label ?? m.month }));
+const withLabels = (monthly, flow) => monthly.slice(0, 13).map((m, i) => ({ ...m, label: flow?.months?.[i]?.label ?? m.month }));
 
 /** 열두 달 흐름을 먹 농담 막대로 한눈에. */
 function monthChart(monthly, lang) {
   const tags = ui(lang).scoreTags;
+  const baseYear = Number(/^(\d{4})/.exec(String(monthly[0]?.label ?? ""))?.[1]) || null;
   return `<div class="mchart">${monthly
     .map((m) => {
       const s = Math.min(5, Math.max(1, Number(m.score) || 3));
       const bar = s === 1 ? `<i class="bar seal" style="width:8%"></i>` : `<i class="bar" style="width:${s * 20}%;opacity:${(0.25 + s * 0.15).toFixed(2)}"></i>`;
-      return `<div class="mrow"><span class="ml">${esc(monthName(m.label, lang, true))}</span><span class="track">${bar}</span><span class="mt s${s}">${esc(tags[s])}</span><span class="mk">${esc(m.keyword)}</span></div>`;
+      return `<div class="mrow"><span class="ml">${esc(monthName(m.label, lang, true, baseYear))}</span><span class="track">${bar}</span><span class="mt s${s}">${esc(tags[s])}</span><span class="mk">${esc(m.keyword)}</span></div>`;
     })
     .join("")}</div>`;
 }
@@ -141,7 +145,7 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   li { margin-bottom: 1mm; }
   .lead { color: #4a6663; font-size: 9.5pt; margin: 0 0 4mm; }
   .mchart { border-top: 1px solid #0b3a40; }
-  .mrow { display: grid; grid-template-columns: 14mm 1fr 26mm 38mm; align-items: center; gap: 3mm; height: 9.5mm; border-bottom: 1px solid #c6dedb; }
+  .mrow { display: grid; grid-template-columns: 18mm 1fr 26mm 38mm; align-items: center; gap: 3mm; height: 9.5mm; border-bottom: 1px solid #c6dedb; }
   .ml { font: 12pt "Song Myung", serif; }
   .track { height: 3mm; background: #d7e8e5; }
   .bar { display: block; height: 100%; background: #0b3a40; }

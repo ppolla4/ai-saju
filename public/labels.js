@@ -11,8 +11,8 @@ const SECTIONS = {
     concern: "내 고민에 대한 답",
     lucky: "행운 포인트", color: "색", direction: "방향", numbers: "숫자", helpers: "도움 되는 사람",
     nextMonth: "다음 달 미리보기",
-    monthly: (y) => `${y}년 열두 달 운세`, monthlyWords: "달마다 노스님의 한 마디",
-    monthlyLead: "막대가 진하고 길수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다. 절기 기준이라 각 달은 그 달 초순의 절입일부터 시작합니다.",
+    monthly: (y) => `${y}년 열세 달 운세`, monthlyWords: "달마다 노스님의 한 마디",
+    monthlyLead: "막대가 진하고 길수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다. 양력 1월부터 음력 12월(설 전)이 든 이듬해 1월까지 열세 달을 봅니다. 절기 기준이라 각 달은 그 달 초순의 절입일부터 시작합니다.",
   },
   en: {
     overview: "You at a glance",
@@ -22,8 +22,8 @@ const SECTIONS = {
     concern: "An answer to your worry",
     lucky: "Lucky points", color: "Colour", direction: "Direction", numbers: "Numbers", helpers: "People who help you",
     nextMonth: "Next month preview",
-    monthly: (y) => `Your twelve months of ${y}`, monthlyWords: "A word from Monk No for each month",
-    monthlyLead: "The darker and longer the bar, the better money flows that month; a red seal marks a month to be careful. Months follow the solar terms, so each begins at its solar term in the first days of the month.",
+    monthly: (y) => `Your thirteen months of ${y}`, monthlyWords: "A word from Monk No for each month",
+    monthlyLead: "The darker and longer the bar, the better money flows that month; a red seal marks a month to be careful. We cover January through the following January, which holds the last lunar month before Lunar New Year. Months follow the solar terms, so each begins at its solar term in the first days of the month.",
   },
   ja: {
     overview: "ひと目でわかるあなた",
@@ -33,8 +33,8 @@ const SECTIONS = {
     concern: "あなたの悩みへの答え",
     lucky: "ラッキーポイント", color: "色", direction: "方角", numbers: "数字", helpers: "助けになる人",
     nextMonth: "来月のプレビュー",
-    monthly: (y) => `${y}年 十二か月の運勢`, monthlyWords: "月ごとの老僧のひとこと",
-    monthlyLead: "棒が濃く長いほどお金の流れが良い月、赤い印は注意の月です。節気基準のため、各月はその月の上旬の節入り日から始まります。",
+    monthly: (y) => `${y}年 十三か月の運勢`, monthlyWords: "月ごとの老僧のひとこと",
+    monthlyLead: "棒が濃く長いほどお金の流れが良い月、赤い印は注意の月です。新暦1月から、旧暦12月（旧正月前）を含む翌年1月までの十三か月を見ます。節気基準のため、各月はその月の上旬の節入り日から始まります。",
   },
 };
 
