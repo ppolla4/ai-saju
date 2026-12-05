@@ -138,7 +138,10 @@ function render(json) {
       const p = chart.pillars[key];
       const td = el("td", null, key === "day" && part === "stem" ? "me" : "");
       if (p) {
-        td.append(el("span", ganChar(p[part].char, lang), "char"), el("span", `${element(p[part].element, lang)} · ${tenGod(p[part].tenGod, lang)}`, "god"));
+        const [hanja, roman] = lang === "en" ? ganChar(p[part].char, lang).split(" ") : [ganChar(p[part].char, lang)];
+        const char = el("span", hanja, "char");
+        if (roman) char.append(el("span", roman, "roman"));
+        td.append(char, el("span", `${element(p[part].element, lang)} · ${tenGod(p[part].tenGod, lang)}`, "god"));
       } else {
         td.append(el("span", "?", "char"), el("span", t.unknownTime, "god"));
       }
