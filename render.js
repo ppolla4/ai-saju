@@ -53,6 +53,18 @@ function monthName(label, lang, short = false, baseYear = null) {
   return short ? `${other ? `${yy}년 ` : ""}${n}월` : `${y}년 ${n}월`;
 }
 
+/** 카드 제목용: 해와 달을 따로 감싸 휴대폰에서는 두 줄로 쌓는다(PDF에서는 한 줄). */
+function monthTitle(label, lang) {
+  const m = /^(\d{4})년 (\d{1,2})월$/.exec(String(label ?? ""));
+  if (!m) return esc(String(label ?? ""));
+  const [y, n] = [Number(m[1]), Number(m[2])];
+  const parts =
+    lang === "en" ? [new Date(y, n - 1, 1).toLocaleString("en", { month: "long" }), String(y)]
+    : lang === "ja" ? [`${y}年`, `${n}月`]
+    : [`${y}년`, `${n}월`];
+  return parts.map((t) => `<span>${esc(t)}</span>`).join(" ");
+}
+
 const withLabels = (monthly, flow) => monthly.slice(0, 24).map((m, i) => ({ ...m, label: flow?.months?.[i]?.label ?? m.month }));
 
 /** 열두 달 흐름을 먹 농담 막대로 한눈에. */
@@ -73,7 +85,7 @@ function monthCards(monthly, lang) {
     .map((m) => {
       const s = Math.min(5, Math.max(1, Number(m.score) || 3));
       return `<article class="mcard">
-      <header><span class="mname">${esc(monthName(m.label, lang))}</span><span class="dots">${"●".repeat(s)}<em>${"○".repeat(5 - s)}</em></span><span class="mkey">${esc(m.keyword)}</span></header>
+      <header><span class="mname">${monthTitle(m.label, lang)}</span><span class="dots">${"●".repeat(s)}<em>${"○".repeat(5 - s)}</em></span><span class="mkey">${esc(m.keyword)}</span></header>
       <p>${esc(m.flow)}</p>
       <dl class="mdl"><dt>財</dt><dd>${esc(m.money)}</dd><dt>戒</dt><dd>${esc(m.caution)}</dd><dt>始</dt><dd>${esc(m.todo)}</dd></dl>
     </article>`;
@@ -164,10 +176,10 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; }
   .mcard { break-inside: avoid; border: 1px solid #c6dedb; border-radius: 1mm; padding: 2.5mm 3.5mm; background: #f8fcfb; font-size: 9pt; line-height: 1.6; }
   .mcard header { display: flex; align-items: baseline; gap: 3mm; margin-bottom: 1.5mm; }
-  .mname { font: 13pt "Song Myung", serif; }
+  .mname { font: 13pt "Song Myung", serif; white-space: nowrap; }
   .dots { color: #0b3a40; font-size: 8pt; letter-spacing: .5mm; }
   .dots em { font-style: normal; color: #b2cfca; }
-  .mkey { margin-left: auto; color: #a8321f; font-size: 8.5pt; text-align: right; }
+  .mkey { margin-left: auto; color: #a8321f; font-size: 8.5pt; text-align: right; word-break: keep-all; }
   .mcard p { margin: 0 0 1.5mm; }
   .mdl { display: grid; grid-template-columns: 7mm 1fr; gap: 1mm 2mm; margin: 0; }
   .mdl dt { margin: 0; color: #a8321f; font: 11pt "Song Myung", serif; }
@@ -190,6 +202,15 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
     .cover .bg { font-size: 110px; }
     .pillars { border-spacing: 4px 0; }
     .pillars b { font-size: 20px; }
+    /* 휴대폰 두 칸 카드: 왼쪽에 해/달 두 줄, 오른쪽에 점과 별칭. 낱말 중간에서 끊지 않는다. */
+    .mgrid { gap: 10px; }
+    .mcard { padding: 12px; word-break: keep-all; overflow-wrap: anywhere; }
+    .mcard header { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 4px; align-items: start; margin-bottom: 8px; }
+    .mname { grid-row: 1 / 3; line-height: 1.25; }
+    .mname > span { display: block; }
+    .dots { justify-self: end; white-space: nowrap; letter-spacing: 1px; line-height: 1.4; }
+    .mkey { grid-column: 2; margin: 0; line-height: 1.35; }
+    .mdl { grid-template-columns: 22px 1fr; gap: 4px 8px; }
   }
 </style></head>
 <body>
