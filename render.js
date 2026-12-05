@@ -49,12 +49,12 @@ function monthName(label, lang, short = false, baseYear = null) {
   return short ? `${other ? `${yy}년 ` : ""}${n}월` : `${y}년 ${n}월`;
 }
 
-const withLabels = (monthly, flow) => monthly.slice(0, 13).map((m, i) => ({ ...m, label: flow?.months?.[i]?.label ?? m.month }));
+const withLabels = (monthly, flow) => monthly.slice(0, 24).map((m, i) => ({ ...m, label: flow?.months?.[i]?.label ?? m.month }));
 
 /** 열두 달 흐름을 먹 농담 막대로 한눈에. */
-function monthChart(monthly, lang) {
+function monthChart(monthly, lang, flow) {
   const tags = ui(lang).scoreTags;
-  const baseYear = Number(/^(\d{4})/.exec(String(monthly[0]?.label ?? ""))?.[1]) || null;
+  const baseYear = Number(flow?.year) || Number(/^(\d{4})/.exec(String(monthly[0]?.label ?? ""))?.[1]) || null;
   return `<div class="mchart">${monthly
     .map((m) => {
       const s = Math.min(5, Math.max(1, Number(m.score) || 3));
@@ -202,9 +202,9 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   </section>
   <p class="quote">${esc(reading.opening)}</p>
   ${sections.map(([title, body], i) => `<h2><span class="no">${seal[i + 1]}</span>${esc(title)}</h2>${body}`).join("\n  ")}
-  ${monthly.length ? `<h2><span class="no">月</span>${esc(L.monthly(flow.year))}</h2>
-  <p class="lead">${esc(L.monthlyLead)}</p>
-  ${monthChart(monthly, lang)}
+  ${monthly.length ? `<h2><span class="no">月</span>${esc(L.monthly(monthly[0]?.label, monthly.at(-1)?.label, monthly.length))}</h2>
+  <p class="lead">${esc(L.monthlyLead(monthly[0]?.label, monthly.at(-1)?.label, monthly.length))}</p>
+  ${monthChart(monthly, lang, flow)}
   <h2><span class="no">月</span>${esc(L.monthlyWords)}</h2>
   <div class="mgrid">${monthCards(monthly, lang)}</div>` : ""}
   <p class="quote closing">${esc(r.closing)}</p>
@@ -231,7 +231,7 @@ export function emailHtml({ name, chart, flow, reading, reportUrl }) {
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)} 님, 노스님의 풀이가 도착했습니다</title></head>
 <body style="margin:0;padding:0;background:#eef6f5;">
-<div style="display:none;max-height:0;overflow:hidden;">${esc(reading.summary)} — ${flow.year}년 재물운과 조심할 달을 확인하세요.</div>
+<div style="display:none;max-height:0;overflow:hidden;">${esc(reading.summary)} — 재물운과 조심할 달을 확인하세요.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef6f5;">
   <tr><td align="center" style="padding:24px 12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#f8fcfb;border:1px solid #c6dedb;border-radius:12px;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#0b3a40;">
