@@ -138,6 +138,8 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   h2 { display: flex; align-items: center; gap: 3mm; font-size: 16pt; margin: 8mm 0 3mm; padding-bottom: 2mm; border-bottom: 1px solid #0b3a40; break-after: avoid; }
   h2 .no { display: inline-grid; place-items: center; width: 9mm; height: 9mm; border: 1.5px solid #a8321f; color: #a8321f; border-radius: 1mm; font-size: 12pt; }
   .page { break-before: page; }
+  /* PDF 자동 맞춤: 쪽수가 넘치면 pdf.js가 --fit을 1보다 작게 해 표지 뒤 본문 전체를 고르게 줄인다. */
+  body > :not(.cover) { zoom: var(--fit, 1); }
   dt { font-weight: 700; margin-top: 3mm; color: #4a6663; font-size: 9.5pt; break-after: avoid; }
   dd { margin: 0; break-inside: avoid; }
   dd p { margin: 1mm 0 0; }
