@@ -122,7 +122,15 @@
         </fieldset>
       </div>
       <div class="row">
-        <label><span data-i18n>생년월일</span><input type="date" name="birthDate" required min="1920-01-01" max="2025-12-31" /></label>
+        <div class="pick-field">
+          <span data-i18n>생년월일</span>
+          <div class="pickers">
+            <button type="button" class="pick" data-pick="year"><small></small><b>—</b></button>
+            <button type="button" class="pick" data-pick="month"><small></small><b>—</b></button>
+            <button type="button" class="pick" data-pick="day"><small></small><b>—</b></button>
+          </div>
+          <input type="hidden" name="birthDate" />
+        </div>
         <fieldset class="seg">
           <legend data-i18n>달력</legend>
           <label><input type="radio" name="calendar" value="solar" checked /><span data-i18n>양력</span></label>
@@ -131,7 +139,14 @@
         </fieldset>
       </div>
       <div class="row">
-        <label><span data-i18n>태어난 시간</span><input type="time" name="birthTime" /></label>
+        <div class="pick-field">
+          <span data-i18n>태어난 시간</span>
+          <div class="pickers two">
+            <button type="button" class="pick" data-pick="hour"><small></small><b>—</b></button>
+            <button type="button" class="pick" data-pick="minute"><small></small><b>—</b></button>
+          </div>
+          <input type="hidden" name="birthTime" />
+        </div>
         <label class="check"><input type="checkbox" name="timeUnknown" /><span data-i18n>시간을 몰라요</span></label>
       </div>
       <div class="row">
@@ -235,6 +250,15 @@
       <p>© 여수몽돌이 · <a href="https://saju.mongdol2.com">saju.mongdol2.com</a></p>
     </footer>
   </main>
+  <div id="pick-sheet" class="pick-sheet" hidden>
+    <div class="ps-backdrop"></div>
+    <div class="ps-panel" role="dialog" aria-modal="true">
+      <div class="ps-top"><strong class="ps-title"></strong><button type="button" class="ps-close"></button></div>
+      <div class="ps-tabs"></div>
+      <div class="ps-grid"></div>
+      <div class="ps-extra"></div>
+    </div>
+  </div>
   <script type="module" src="app.js"></script>
 </body>
 </html>

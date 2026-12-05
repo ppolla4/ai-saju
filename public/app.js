@@ -1,4 +1,5 @@
 import { TEXT, ATTR } from "./i18n.js";
+import { initPicker } from "./picker.js";
 import { pickLang, sectionLabels, ui, element, tenGod, ganChar } from "./labels.js";
 
 const $ = (id) => document.getElementById(id);
@@ -38,6 +39,7 @@ function applyLang(next) {
   document.title = lang === "ko" ? "노스님 재물 풀이" : TEXT[lang]["노스님 재물 풀이"];
   drawMonths();
   payTexts();
+  picker.refresh();
   try { localStorage.setItem("lang", lang); } catch {}
 }
 
@@ -53,13 +55,18 @@ for (const radio of form.calendar) {
   });
 }
 
-form.timeUnknown.addEventListener("change", () => {
-  form.birthTime.disabled = form.timeUnknown.checked;
-});
+// 생년월일·시각은 단추를 눌러 아래 선택판에서 고른다 (picker.js).
+const picker = initPicker(form, () => lang);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   $("error").hidden = true;
+  const missing = picker.check();
+  if (missing) {
+    $("error").textContent = missing;
+    $("error").hidden = false;
+    return;
+  }
   const data = new FormData(form);
   const body = {
     name: data.get("name"),
