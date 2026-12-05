@@ -94,7 +94,7 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   const seal = { 1: "我", 2: "財", 3: "戒", 4: "始", 5: "問", 6: "福", 7: "來" };
 
   return `<!doctype html>
-<html lang="${lang}"><head><meta charset="utf-8"><title>${esc(t.docTitle(name, flow.year))}</title>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.docTitle(name, flow.year))}</title>
 <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Shippori+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New&display=swap" rel="stylesheet">
 <style>
   @page { size: A4; margin: 16mm 16mm 18mm; }
@@ -163,6 +163,23 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   .mdl dd { font-size: 9.5pt; }
   .closing { margin-top: 8mm; }
   .disclaimer { margin-top: 6mm; font-size: 8pt; color: #4a6663; text-align: center; }
+  /* 웹으로 볼 때(PDF 아님): 가운데 한 줄 기둥처럼 읽히도록 최대 너비와 양쪽 여백 */
+  @media screen {
+    html { background: #dcebe9; }
+    body { max-width: 760px; margin: 0 auto; padding: 40px 48px 64px; background: #fdfefe; font-size: 17px; min-height: 100vh;
+           box-shadow: 0 0 40px rgba(4,38,44,.12); }
+    .cover { height: auto; min-height: 620px; padding: 56px 32px; margin: -8px -16px 32px; }
+    .page { margin-top: 40px; }
+  }
+  @media screen and (max-width: 600px) {
+    html { background: #fdfefe; }
+    body { padding: 20px 16px 48px; box-shadow: none; font-size: 16px; }
+    .cover { min-height: 0; padding: 40px 16px; margin: 0 0 24px; }
+    .cover h1 { font-size: 26px; }
+    .cover .bg { font-size: 110px; }
+    .pillars { border-spacing: 4px 0; }
+    .pillars b { font-size: 20px; }
+  }
 </style></head>
 <body>
   <section class="cover">
