@@ -231,7 +231,7 @@ export function emailHtml({ name, chart, flow, reading, reportUrl }) {
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)} 님, 노스님의 풀이가 도착했습니다</title></head>
 <body style="margin:0;padding:0;background:#eef6f5;">
-<div style="display:none;max-height:0;overflow:hidden;">${esc(reading.summary)} — ${flow.year}년 재물운과 조심할 달을 확인하세요.</div>
+<div style="display:none;max-height:0;overflow:hidden;">${esc(reading.summary)} — 재물운과 조심할 달을 확인하세요.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef6f5;">
   <tr><td align="center" style="padding:24px 12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#f8fcfb;border:1px solid #c6dedb;border-radius:12px;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#0b3a40;">

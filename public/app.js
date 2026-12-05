@@ -361,12 +361,6 @@ $("again").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-// 풀이 대상 연도(11월부터는 다음 해)를 첫 문구에 반영한다.
-{
-  const now = new Date();
-  $("hook-year").textContent = now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
-}
-
 // 랜딩의 열두 달 예시(실제 풀이와 무관한 고정 예시).
 function drawMonths() {
   const flow = [2, 1, 3, 5, 3, 0, 2, 3, 5, 4, 0, 2];
