@@ -145,6 +145,8 @@ legend { margin-bottom: 6px; }
 .method .method-line { display: block; }
 .method .method-item { white-space: nowrap; }
 @media (max-width: 480px) { .method { font-size: 12px; line-height: 1.6; } }
+/* 한국어 안내문은 어절 단위로 줄바꿈("넣으세요."가 "넣으세/요."로 끊기지 않게). 일본어는 띄어쓰기가 없어 제외. */
+html:lang(ko) .hint, html:lang(ko) .disclaimer { word-break: keep-all; overflow-wrap: anywhere; }
 
 button {
   width: 100%; height: 54px; font: 700 16px var(--serif); cursor: pointer;
