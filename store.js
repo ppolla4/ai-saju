@@ -8,11 +8,18 @@ const DIR = process.env.DATA_DIR || "data/reports";
 const ID_RE = /^[0-9a-f-]{36}$/;
 const file = (id) => path.join(DIR, `${id}.json`);
 
+// 임시 파일에 다 쓴 뒤 이름을 바꿔서, 쓰는 도중에 읽어도 반쯤 쓴 파일을 보지 않게 한다.
+async function writeAtomic(target, text) {
+  const tmp = `${target}.${randomUUID()}.tmp`;
+  await fs.writeFile(tmp, text);
+  await fs.rename(tmp, target);
+}
+
 export async function saveReport(record) {
   await fs.mkdir(DIR, { recursive: true });
   const id = randomUUID();
   const full = { id, createdAt: new Date().toISOString(), ...record };
-  await fs.writeFile(file(id), JSON.stringify(full));
+  await writeAtomic(file(id), JSON.stringify(full));
   return full;
 }
 
@@ -25,13 +32,26 @@ export async function loadReport(id) {
   }
 }
 
-/** 저장된 리포트에 필드를 덧붙인다(결제 완료 표시 등). */
-export async function updateReport(id, patch) {
-  const record = await loadReport(id);
-  if (!record) return null;
-  const next = { ...record, ...patch };
-  await fs.writeFile(file(id), JSON.stringify(next));
-  return next;
+const queues = new Map();
+
+/**
+ * 저장된 리포트에 필드를 덧붙인다(결제 완료 표시, 다 쓴 풀이 조각 등).
+ * patch는 객체이거나 (기존 리포트) => 객체 함수. 같은 리포트의 수정은 차례로 처리해서
+ * 풀이 조각들이 동시에 끝나도 서로 덮어쓰지 않는다.
+ */
+export function updateReport(id, patch) {
+  const prev = queues.get(id) ?? Promise.resolve();
+  const job = prev.then(async () => {
+    const record = await loadReport(id);
+    if (!record) return null;
+    const next = { ...record, ...(typeof patch === "function" ? patch(record) : patch) };
+    await writeAtomic(file(id), JSON.stringify(next));
+    return next;
+  });
+  const tail = job.catch(() => {});
+  queues.set(id, tail);
+  tail.then(() => { if (queues.get(id) === tail) queues.delete(id); });
+  return job;
 }
 
 /**
@@ -57,7 +77,7 @@ export async function purgeOld(now = Date.now()) {
       changed += 1;
     } else if (age > YEAR && record.profile) {
       const { id: keep, createdAt, paid, payment } = record;
-      await fs.writeFile(file(id), JSON.stringify({ id: keep, createdAt, paid, payment, purged: true }));
+      await writeAtomic(file(id), JSON.stringify({ id: keep, createdAt, paid, payment, purged: true }));
       changed += 1;
     }
   }

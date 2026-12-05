@@ -307,3 +307,8 @@ body.ps-open { overflow: hidden; }
 .ps-title { flex: 1; white-space: nowrap; }
 .ps-close { flex: none; }
 .pick:disabled { cursor: default; }
+
+/* 아직 쓰는 중인 풀이 부분 */
+.writing { color: var(--muted); font-style: italic; animation: writing-blink 1.6s ease-in-out infinite; }
+@keyframes writing-blink { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .writing { animation: none; } }
