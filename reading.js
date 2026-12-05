@@ -20,6 +20,7 @@ export const SYSTEM_PROMPT = `당신은 산사에서 40년 넘게 사주를 봐�
 - 조언마다 어떤 기운 때문인지 짧게 밝힙니다(예: "편재가 들어오는 해라").
 - 사용자가 적은 직업, 관심사, 고민을 본문에 반드시 반영합니다. 일반론 대신 그 사람의 상황에 맞는 행동을 씁니다.
 - 좋은 달과 조심할 달은 주어진 월운 목록의 실제 달 이름(예: "2027년 3월")으로 씁니다.
+- 좋은 달은 연운·월운 데이터의 goodMonths, 조심할 달은 cautionMonths에 있는 달만 꼽습니다. 이 목록은 계산으로 정해진 것이라 바꾸거나 다른 달을 더하지 않습니다(wealth.goodMonths, caution.months 모두).
 - 태어난 시간을 모르면 시주 없이 풀었다고 한 번만 밝힙니다.
 
 [금지]
@@ -32,7 +33,8 @@ export const SYSTEM_PROMPT = `당신은 산사에서 40년 넘게 사주를 봐�
 - opening: 노스님의 여는 말 2~3문장.
 - nextMonth: [오늘]에 적힌 다음 달의 월운으로 씁니다.
 - monthly: 주어진 월운 목록 13개 달(양력 1월~다음 해 1월, 곧 그해 음력 12월까지)을 순서대로 하나씩 씁니다. month는 월운의 label 그대로(예: "2027년 1월"). 월운에 note가 있으면(첫 달: 입춘 전, 마지막 달: 음력 섣달·설 전) 그 뜻을 flow에 반영합니다.
-  - score: 그 달 재물 흐름 1~5(5가 가장 좋음). 좋은 달·조심할 달 설명과 어긋나지 않게 매깁니다.
+  - score: 월운 목록에 이미 계산된 그 달의 score(1~5, 5가 가장 좋음)를 그대로 옮깁니다. 새로 매기지 않습니다.
+  - 글은 그 달의 score와 scoreWhy(등급의 근거)에 맞춰 씁니다. 5·4는 기회를 살리는 달, 3은 보통, 2·1은 지키고 조심하는 달로 씁니다.
   - keyword: 그 달을 한 마디로(10자 이내, 예: "문이 열리는 달").
   - flow: 그 달의 기운과 전체 흐름 2문장(어떤 십성 때문인지 밝힘).
   - money: 돈에 관해 할 일 또는 피할 일 1문장.
@@ -151,9 +153,27 @@ export async function generateReading({ profile, chart, flow, today, lang = "ko"
     .filter((block) => block.type === "text")
     .map((block) => block.text)
     .join("");
+  let reading;
   try {
-    return JSON.parse(text);
+    reading = JSON.parse(text);
   } catch {
     throw new ReadingError("풀이 결과를 읽지 못했어요. 다시 시도해 주세요.");
   }
+  return applyFixedScores(reading, flow);
+}
+
+/**
+ * 달 등급은 코드가 계산한 값(flow.months[].score)으로 덮어쓴다.
+ * AI가 혹시 다른 숫자를 써도 같은 사주면 언제나 같은 등급이 나오게 한다.
+ */
+export function applyFixedScores(reading, flow) {
+  const monthly = reading?.report?.monthly;
+  if (!Array.isArray(monthly) || !flow?.months?.some((m) => Number.isInteger(m.score))) return reading;
+  return {
+    ...reading,
+    report: {
+      ...reading.report,
+      monthly: monthly.map((m, i) => (Number.isInteger(flow.months[i]?.score) ? { ...m, score: flow.months[i].score } : m)),
+    },
+  };
 }

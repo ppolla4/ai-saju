@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { calculateChart, ChartInputError, DEFAULT_RAT_HOUR_RULE, RAT_HOUR_RULES, targetYear, todayInfo, yearFlow } from "./saju.js";
 import { CITIES, DEFAULT_CITY } from "./birthtime.js";
 import { generateReading, ReadingError } from "./reading.js";
+import { withMonthScores } from "./monthscore.js";
 import { loadReport, saveReport, updateReport, purgeOld } from "./store.js";
 import { paymentConfig, keyProblems, confirmPayment, PaymentError } from "./payment.js";
 import { createDailyLimit } from "./limit.js";
@@ -107,7 +108,8 @@ app.post("/api/reading", async (req, res) => {
   if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     return res.status(500).json({ error: msg(lang, "nokey") });
   }
-  const flow = yearFlow(chart._dayStem, targetYear());
+  // 달 등급·좋은 달·조심할 달은 규칙으로 고정 계산해서 AI에 넘긴다(같은 사주면 늘 같은 등급).
+  const flow = withMonthScores(yearFlow(chart._dayStem, targetYear()), chart);
   try {
     const today = todayInfo(chart._dayStem);
     const reading = await generateReading({ profile: input.profile, chart, flow, today, lang }, client);
