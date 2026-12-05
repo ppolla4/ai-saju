@@ -142,6 +142,9 @@ legend { margin-bottom: 6px; }
 .check:has(input:disabled) { opacity: .45; cursor: default; }
 .hint, .method { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
 .method { margin: 8px 0 0; text-align: center; }
+.method .method-line { display: block; }
+.method .method-item { white-space: nowrap; }
+@media (max-width: 480px) { .method { font-size: 12px; line-height: 1.6; } }
 
 button {
   width: 100%; height: 54px; font: 700 16px var(--serif); cursor: pointer;

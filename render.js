@@ -4,7 +4,7 @@
 const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-import { sectionLabels, ui, element, tenGod, ganChar, ganzhi } from "./public/labels.js";
+import { sectionLabels, ui, element, tenGod, ganChar, ganzhi, methodLines } from "./public/labels.js";
 
 const ELEMENT_COLOR = { 목: "#4f7a43", 화: "#b8432b", 토: "#a7792b", 금: "#7d7f86", 수: "#2f5f8a" };
 const ORDER = ["hour", "day", "month", "year"];
@@ -127,6 +127,7 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
   .stamp { display: inline-grid; place-items: center; width: 16mm; height: 16mm; margin: 8mm auto 0; background: #a8321f; color: #eef6f5;
            font: 12pt/1.1 "Song Myung", serif; border-radius: 1mm; transform: rotate(-4deg); }
   .meta { margin-top: 8mm; font-size: 8pt; color: #4a6663; }
+  .meta .nw { white-space: nowrap; }
   .cover { background: radial-gradient(ellipse at 80% 0%, rgba(150,240,225,.22), transparent 55%), linear-gradient(135deg, #04262c 0%, #0a4f57 40%, #127a7a 75%, #2aa39a 100%);
            color: #fbf0d6; border-radius: 2mm; }
   .cover .eyebrow { color: #f6d77a; }
@@ -198,7 +199,7 @@ export function reportHtml({ name, chart, flow, reading, issuedAt, lang = "ko" }
     <div class="chips">${elementChips(chart, lang)}</div>
     <p class="summary">"${esc(reading.summary)}"</p>
     <span class="stamp">老<br>僧</span>
-    <p class="meta">${esc(t.solar)} ${esc(chart.solarDate)}${chart.lunarDate && lang === "ko" ? ` · ${esc(t.lunar)} ${esc(chart.lunarDate)}` : ""}${chart.timeKnown ? "" : ` · ${esc(t.noTime)}`}${chart.method && lang === "ko" ? `<br>${esc(chart.method)}` : ""}${issuedAt ? ` · ${esc(t.issued)} ${esc(issuedAt)}` : ""}</p>
+    <p class="meta">${esc(t.solar)} ${esc(chart.solarDate)}${chart.lunarDate && lang === "ko" ? ` · ${esc(t.lunar)} ${esc(chart.lunarDate)}` : ""}${chart.timeKnown ? "" : ` · ${esc(t.noTime)}`}${issuedAt ? ` · ${esc(t.issued)} ${esc(issuedAt)}` : ""}${chart.method && lang === "ko" ? `<br>${methodLines(chart.method).flat().map((item) => `<span class="nw">${esc(item)}</span>`).join(" · ")}` : ""}</p>
   </section>
   <p class="quote">${esc(reading.opening)}</p>
   ${sections.map(([title, body], i) => `<h2><span class="no">${seal[i + 1]}</span>${esc(title)}</h2>${body}`).join("\n  ")}

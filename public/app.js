@@ -1,6 +1,6 @@
 import { TEXT, ATTR } from "./i18n.js";
 import { initPicker } from "./picker.js";
-import { pickLang, sectionLabels, ui, element, tenGod, ganChar } from "./labels.js";
+import { pickLang, sectionLabels, ui, element, tenGod, ganChar, methodLines } from "./labels.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -147,7 +147,18 @@ function render(json) {
     table.append(tr);
   }
 
-  $("method").textContent = `${t.solar} ${chart.solarDate}${chart.lunarDate && lang === "ko" ? ` · ${t.lunar} ${chart.lunarDate}` : ""}${lang === "ko" ? ` · ${chart.method}` : ""}`;
+  const methodBox = $("method");
+  const dateLine = [`${t.solar} ${chart.solarDate}`];
+  if (chart.lunarDate && lang === "ko") dateLine.push(`${t.lunar} ${chart.lunarDate}`);
+  const methodRows = [dateLine, ...(lang === "ko" ? methodLines(chart.method) : [])];
+  methodBox.replaceChildren(...methodRows.map((items) => {
+    const row = el("span", "", "method-line");
+    items.forEach((item, i) => {
+      if (i) row.append(" · ");
+      row.append(el("span", item, "method-item"));
+    });
+    return row;
+  }));
 
   const elements = $("elements");
   elements.replaceChildren();
