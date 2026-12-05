@@ -43,3 +43,9 @@ test("하루 횟수 제한: 3번까지 허용하고 다음 날 초기화", async
   now = new Date("2026-11-23T10:00:00Z");
   assert.equal(limit.take("1.2.3.4"), true);
 });
+
+test("PDF 쪽수 세기: /Type /Page만 세고 /Pages는 빼기", async () => {
+  const { countPages } = await import("../pdf.js");
+  const fake = "<< /Type /Pages /Count 2 >> << /Type /Page /Parent 1 0 R >> << /Type/Page >>";
+  assert.equal(countPages(Buffer.from(fake, "latin1")), 2);
+});
