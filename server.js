@@ -1,8 +1,9 @@
 import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
-import { calculateChart, ChartInputError, DEFAULT_RAT_HOUR_RULE, RAT_HOUR_RULES, targetYear, todayInfo, yearFlow } from "./saju.js";
+import { calculateChart, ChartInputError, DEFAULT_RAT_HOUR_RULE, RAT_HOUR_RULES, readingPeriod, todayInfo, yearFlow } from "./saju.js";
 import { CITIES, DEFAULT_CITY } from "./birthtime.js";
-import { generateReading, ReadingError } from "./reading.js";
+import { startReading, planParts, mergePart, blankParts, ReadingError } from "./reading.js";
+import { withMonthScores } from "./monthscore.js";
 import { loadReport, saveReport, updateReport, purgeOld } from "./store.js";
 import { paymentConfig, keyProblems, confirmPayment, PaymentError } from "./payment.js";
 import { createDailyLimit } from "./limit.js";
@@ -130,28 +131,30 @@ app.post("/api/reading", async (req, res) => {
   if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     return res.status(500).json({ error: msg(lang, "nokey") });
   }
-  const flow = yearFlow(chart._dayStem, targetYear());
+  // 달 등급·좋은 달·조심할 달은 규칙으로 고정 계산해서 AI에 넘긴다(같은 사주면 늘 같은 등급).
+  const period = readingPeriod();
+  const flow = withMonthScores(yearFlow(chart._dayStem, period.year, period.from, period.to), chart);
   try {
     const today = todayInfo(chart._dayStem);
     const started = Date.now();
-    const reading = await generateReading({ profile: input.profile, chart, flow, today, lang }, client, {
-      onUsage: ({ model, usage, stopReason }) => {
-        track("reading", {
-          ok: stopReason === "end_turn", model, lang, ms: Date.now() - started, usd: costUsd(model, usage),
-          in: usage?.input_tokens ?? 0, out: usage?.output_tokens ?? 0,
-          cr: usage?.cache_read_input_tokens ?? 0, cw: usage?.cache_creation_input_tokens ?? 0,
-        });
-      },
-    });
     const { _dayStem, ...publicChart } = chart;
-    const saved = await saveReport({ name: input.profile.name, lang, profile: input.profile, chart: publicChart, flow, reading, paid: false });
+    const pending = planParts(flow).map((p) => p.key);
+    const saved = await saveReport({ name: input.profile.name, lang, profile: input.profile, chart: publicChart, flow, today, reading: {}, pending, paid: false });
+    // 풀이는 여러 조각으로 동시에 쓰고, 무료 맛보기가 든 첫 조각(intro)이 끝나면 바로 응답한다.
+    // 나머지 조각은 뒤에서 계속 써서 리포트에 저장되고, 화면은 /api/report/:id로 받아 간다.
+    const job = generateParts(saved.id, { profile: input.profile, chart, flow, today, lang }, pending);
+    await job.parts.get("intro");
+    track("reading", { ok: true, lang, ms: Date.now() - started });
+    const record = await loadReport(saved.id);
+    const reading = record.reading;
     const pay = paymentConfig();
     const base = { id: saved.id, url: `/report/${saved.id}`, pdfUrl: `/report/${saved.id}.pdf`, chart: publicChart, flow };
-    if (!pay.enabled) return res.json({ ...base, reading, locked: false });
+    if (!pay.enabled) return res.json({ ...base, reading, pending: record.pending, locked: false });
     // 결제 전에는 맛보기(요약·여는 말·세 마디)만 내보낸다.
     const { summary, opening, preview } = reading;
     res.json({ ...base, reading: { summary, opening, preview }, locked: true, price: pay.price });
   } catch (err) {
+    track("reading", { ok: false, lang });
     if (err instanceof ReadingError) return res.status(502).json({ error: err.message });
     if (err instanceof Anthropic.AuthenticationError) {
       return res.status(500).json({ error: msg(lang, "nokey") });
@@ -163,6 +166,63 @@ app.post("/api/reading", async (req, res) => {
     res.status(500).json({ error: msg(lang, "fail") });
   }
 });
+
+// 지금 쓰고 있는 리포트(id → 모든 조각이 끝나면 풀리는 약속)와 실패 횟수.
+const writing = new Map();
+const failures = new Map();
+// 조각이 거듭 실패하면 비용이 새지 않게 이어 쓰기를 멈춘다(서버 재시작 시 초기화).
+const MAX_RESUMES = 2;
+
+/** 리포트 id의 풀이 조각들(keys)을 동시에 쓰고, 끝나는 대로 저장한다. */
+function generateParts(id, input, keys) {
+  const job = startReading(input, app.locals.anthropic ?? client, {
+    only: keys,
+    onUsage: ({ part, model, usage, stopReason }) => track("ai", {
+      ok: stopReason === "end_turn", part, model, usd: costUsd(model, usage),
+      in: usage?.input_tokens ?? 0, out: usage?.output_tokens ?? 0,
+      cr: usage?.cache_read_input_tokens ?? 0, cw: usage?.cache_creation_input_tokens ?? 0,
+    }),
+    onPart: (part, data) => updateReport(id, (record) => ({
+      reading: mergePart(record.reading, part, data, record.flow),
+      pending: (record.pending ?? []).filter((k) => k !== part.key),
+    })),
+  });
+  const done = job.done
+    .catch((err) => {
+      failures.set(id, (failures.get(id) ?? 0) + 1);
+      console.error(`[풀이 조각 실패] ${id}`, err?.message ?? err);
+    })
+    .finally(() => writing.delete(id));
+  writing.set(id, done);
+  return job;
+}
+
+const writeFailed = (record) => Boolean(record.pending?.length) && !writing.has(record.id) && (failures.get(record.id) ?? 0) > MAX_RESUMES;
+
+/**
+ * 아직 안 써진 조각이 있는데 쓰는 중이 아니면(서버 재시작, 조각 실패) 이어서 쓴다.
+ * @returns {Promise|null} 쓰는 중이면 끝날 때 풀리는 약속
+ */
+function resumeWriting(record) {
+  if (!record.pending?.length) return null;
+  if (writing.has(record.id)) return writing.get(record.id);
+  if (!record.today || writeFailed(record)) return null; // 이 방식 이전에 만든 리포트이거나 거듭 실패
+  generateParts(record.id, { profile: record.profile, chart: record.chart, flow: record.flow, today: record.today, lang: record.lang ?? "ko" }, record.pending);
+  return writing.get(record.id);
+}
+
+/**
+ * 다 쓴 리포트인데 칸이 비었거나 "x" 같은 자리표시만 남았으면 그 조각을 다시 쓸 차례로 돌린다.
+ * (조각을 검사하기 전에 저장된 리포트 고치기. 거듭 실패하면 MAX_RESUMES에서 멈춘다.)
+ */
+async function repairBlank(record) {
+  if (record.pending?.length || !record.today || !isOpen(record) || writing.has(record.id)) return record;
+  if ((failures.get(record.id) ?? 0) > MAX_RESUMES) return record;
+  const keys = blankParts(record.reading, record.flow);
+  if (!keys.length) return record;
+  console.warn(`[빈 칸 다시 쓰기] ${record.id}: ${keys.join(", ")}`);
+  return (await updateReport(record.id, { pending: keys })) ?? record;
+}
 
 app.get("/api/config", (req, res) => {
   const { enabled, price, clientKey } = paymentConfig();
@@ -193,10 +253,13 @@ app.post("/api/payment/confirm", async (req, res) => {
 
 /** 결제 후(또는 결제 미사용 시) 전체 풀이를 다시 불러온다. */
 app.get("/api/report/:id", async (req, res) => {
-  const record = await loadReport(req.params.id);
+  let record = await loadReport(req.params.id);
   if (!record || record.purged) return res.status(404).json({ error: "리포트를 찾을 수 없어요." });
   if (!isOpen(record)) return res.status(402).json({ error: "결제 후 볼 수 있어요.", locked: true });
-  res.json({ id: record.id, url: `/report/${record.id}`, pdfUrl: `/report/${record.id}.pdf`, chart: record.chart, flow: record.flow, reading: record.reading, lang: record.lang ?? "ko", locked: false });
+  record = await repairBlank(record);
+  resumeWriting(record);
+  const pending = record.pending ?? [];
+  res.json({ id: record.id, url: `/report/${record.id}`, pdfUrl: `/report/${record.id}.pdf`, chart: record.chart, flow: record.flow, reading: record.reading, pending, failed: writeFailed(record), lang: record.lang ?? "ko", locked: false });
 });
 
 async function findReport(id, res) {
@@ -210,11 +273,23 @@ async function findReport(id, res) {
 
 const issued = (record) => record.createdAt.slice(0, 10);
 
+const WAIT_PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="5"><title>풀이 마무리 중</title><p style="font-family:sans-serif;padding:24px">노스님이 풀이를 마무리하고 있습니다. 잠시 뒤 자동으로 다시 열립니다.</p>`;
+
 app.get("/report/:file", async (req, res) => {
   const isPdf = req.params.file.endsWith(".pdf");
-  const record = await findReport(req.params.file.replace(/\.pdf$/, ""), res);
+  let record = await findReport(req.params.file.replace(/\.pdf$/, ""), res);
   if (!record) return;
   if (!isOpen(record)) return res.status(402).type("html").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>결제 후 열람</title><p style="font-family:sans-serif;padding:24px">결제 후 볼 수 있는 리포트예요. <a href="/">처음 화면으로</a></p>`);
+  record = await repairBlank(record);
+  // 아직 쓰는 조각이 있으면 다 될 때까지(최대 90초) 기다렸다가 완성본으로 만든다.
+  const inProgress = resumeWriting(record);
+  if (inProgress) {
+    let timer;
+    await Promise.race([inProgress, new Promise((r) => { timer = setTimeout(r, 90_000); })]);
+    clearTimeout(timer);
+    record = await loadReport(record.id);
+  }
+  if (record.pending?.length) return res.status(503).set("Retry-After", "5").type("html").send(WAIT_PAGE);
   const html = reportHtml({ ...record, lang: pickLang(record.lang), issuedAt: issued(record) });
   if (!isPdf) return res.type("html").send(html);
   try {

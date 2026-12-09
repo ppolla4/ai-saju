@@ -155,16 +155,48 @@ export function targetYear(now = new Date()) {
   return now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
 }
 
-/** 대상 연도의 연운과 절기 기준 월운(양력 2월~다음 해 1월). */
-export function yearFlow(dayStem, year) {
+/**
+ * 결제(풀이) 시점에 따른 월별 운세 기간(사용자 결정 2026-12-05).
+ * - 2026년(문 연 해) 12월: 그 12월부터 2028년 1월(음력 섣달)까지, 연운은 2027년. 14달
+ * - 2027년부터: 그해 1월부터 결제한 달에서 1년 뒤 같은 달까지.
+ *   예: 2027년 1월 → 2027.1~2028.1(13달), 5월 → 2027.1~2028.5(17달), 12월 → 2027.1~2028.12(24달, 2년치)
+ */
+export function readingPeriod(now = new Date()) {
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  if (y <= 2026) return { year: y + 1, from: { year: y, month: 12 }, to: { year: y + 2, month: 1 } };
+  return { year: y, from: { year: y, month: 1 }, to: { year: y + 1, month: m } };
+}
+
+/** 설날(음력 1월 1일)의 양력 날짜(한국천문연구원 기준). */
+function lunarNewYear(year) {
+  return korean.setLunarDate(year, 1, 1, false) ? korean.getSolarCalendar() : null;
+}
+
+/**
+ * 대상 연도의 연운과 from~to 월운(기본: 대상 연도 1월~음력 섣달이 든 다음 해 1월).
+ * 각 달의 간지는 그 달 15일 기준 절기 월이고, 입춘 전·섣달·새해(다음 해 입춘 뒤) 달에는 note를 단다.
+ */
+export function yearFlow(dayStem, year, from = { year, month: 1 }, to = { year: year + 1, month: 1 }) {
   const yearGz = Solar.fromYmd(year, 6, 1).getLunar().getYearInGanZhiExact();
   const months = [];
-  for (let i = 0; i < 12; i += 1) {
-    const m = ((1 + i) % 12) + 1; // 2,3,...,12,1
-    const y = m === 1 ? year + 1 : year;
-    const gz = Solar.fromYmd(y, m, 15).getLunar().getMonthInGanZhiExact();
+  const seol = lunarNewYear(year + 1);
+  const seolMonth = (year + 1) * 12; // 다음 해 1월(음력 섣달이 든 달, 0부터 센 달 번호)
+  const end = to.year * 12 + to.month - 1;
+  for (let k = from.year * 12 + from.month - 1; k <= end; k += 1) {
+    const y = Math.floor(k / 12);
+    const m = (k % 12) + 1;
+    const lunar = Solar.fromYmd(y, m, 15).getLunar();
+    const gz = lunar.getMonthInGanZhiExact();
+    // 대상 연도 입춘 전의 달(지난해 12월, 1월)은 해의 간지가 아직 지난해다.
+    const monthYearGz = lunar.getYearInGanZhiExact();
+    const before = k < year * 12 + 1 && monthYearGz !== yearGz;
+    const after = k > seolMonth && monthYearGz !== yearGz;
     months.push({
       label: `${y}년 ${m}월`,
+      ...(before ? { note: `입춘 전이라 아직 지난해 ${ganzhiKo(monthYearGz)}년의 기운 아래에 있는 달` } : {}),
+      ...(after ? { note: `입춘이 지나 새해 ${ganzhiKo(monthYearGz)}년의 기운으로 들어선 달` } : {}),
+      ...(k === seolMonth ? { note: `음력 12월(섣달), ${ganzhiKo(yearGz)}년의 마지막 달${seol ? `. 설날은 ${y}년 ${seol.month}월 ${seol.day}일` : ""}` } : {}),
       ganzhi: ganzhiKo(gz),
       stemTenGod: tenGod(dayStem, gz[0]),
       branchTenGod: tenGod(dayStem, branchMainStem(gz[1])),

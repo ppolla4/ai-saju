@@ -8,9 +8,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Shippori+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New&display=swap" rel="stylesheet" />
   <meta name="description" content="생년월일시와 고민 한 줄로 보는 노스님의 재물 풀이. 돈이 붙는 달, 조심할 달, 지금 시작할 일." />
   <meta property="og:title" content="노스님 재물 풀이" />
-  <meta property="og:description" content="12달 가운데 당신의 달은 몇 월입니까" />
+  <meta property="og:description" content="돈이 붙는 당신의 달은 몇 월입니까" />
   <meta property="og:image" content="/img/nosnim.jpg" />
-  <meta name="theme-color" content="#F3EEE4" />
+  <meta name="theme-color" content="#04262C" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -24,9 +24,9 @@
   <header class="topbar">
     <a class="brand" href="/"><span class="seal-sm" aria-hidden="true">老</span><span data-i18n>노스님 재물 풀이</span></a>
     <div class="top-right">
-      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="ja">日本語</button></div>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ko" aria-label="한국어"><span class="lang-l">한국어</span><span class="lang-s">한</span></button><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="ja" aria-label="日本語"><span class="lang-l">日本語</span><span class="lang-s">日</span></button></div>
       <button type="button" class="install-btn" id="install" hidden data-i18n>앱 설치</button>
-      <a class="top-cta" href="#start" data-i18n>사주 보이기</a>
+      <a class="top-cta" href="#start" data-i18n>사주 보기</a>
     </div>
   </header>
   <div class="install-tip" id="install-tip" role="dialog" aria-labelledby="install-tip-title" hidden>
@@ -41,11 +41,11 @@
     <div id="landing">
       <section class="hero">
         <div class="vert" aria-hidden="true">老僧之言</div>
-        <p class="eyebrow"><span id="hook-year">2027</span><span data-i18n>년 재물운</span></p>
-        <div class="hook12"><span class="big">12</span><span class="hook12-t" data-i18n>달 가운데<br>당신의 달은<br>몇 월입니까</span></div>
+        <p class="eyebrow" data-i18n>만세력 재물운</p>
+        <div class="hook12"><span class="big">月</span><span class="hook12-t" data-i18n>돈이 붙는<br>당신의 달은<br>몇 월입니까</span></div>
         <h1 data-i18n>돈이 붙는 달, 새는 달,<br>그리고 지금 시작할 일을<br><em>노스님이 짚어 드립니다.</em></h1>
         <p class="lead" data-i18n>생년월일시와 고민 한 줄이면 충분합니다. 듣기 좋은 말보다, 지금 필요한 말을 드립니다.</p>
-        <a class="cta" href="#start" data-i18n>내 열두 달 보기</a>
+        <a class="cta" href="#start" data-i18n>내 월별 운세 보기</a>
         <p class="sub" data-i18n>회원가입 없음 · 1분이면 끝납니다</p>
       </section>
 
@@ -72,7 +72,7 @@
       <section class="sec dark">
         <picture>
           <source srcset="img/nosnim.webp" type="image/webp" />
-          <img class="monk-img" src="img/nosnim.jpg" width="414" height="457" alt="산사 마당에서 미소 짓는 노스님. 어서 오십시오. 사주를 펼치면 돈이 드는 달과 새는 자리가 보입니다. 좋은 말만 드리지는 않겠습니다. 다만 쓸모 있는 말을 드리지요." data-i18n-alt />
+          <img class="monk-img" src="img/nosnim.jpg" width="1199" height="1312" alt="산사 마당에서 미소 짓는 노스님. 어서 오십시오. 사주를 펼치면 돈이 드는 달과 새는 자리가 보입니다. 좋은 말만 드리지는 않겠습니다. 다만 쓸모 있는 말을 드리지요." data-i18n-alt />
         </picture>
         <p class="ai-note" data-i18n>노스님은 AI가 풀이하는 상담 캐릭터입니다.</p>
         <div class="three">
@@ -83,9 +83,9 @@
       </section>
 
       <section class="sec">
-        <h2 data-i18n>열두 달을 먹의 농담으로</h2>
-        <p class="note left" data-i18n>진할수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다.</p>
-        <div class="months" id="months" aria-label="열두 달 흐름 예시" data-i18n-aria-label></div>
+        <h2 data-i18n>달마다의 흐름을 먹의 농담으로</h2>
+        <p class="note left" data-i18n>밝을수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다.</p>
+        <div class="months" id="months" aria-label="월별 흐름 예시" data-i18n-aria-label></div>
         <p class="note" data-i18n>예시 화면입니다. 실제 흐름은 사주마다 다릅니다.</p>
       </section>
 
@@ -122,7 +122,15 @@
         </fieldset>
       </div>
       <div class="row">
-        <label><span data-i18n>생년월일</span><input type="date" name="birthDate" required min="1920-01-01" max="2025-12-31" /></label>
+        <div class="pick-field">
+          <span data-i18n>생년월일</span>
+          <div class="pickers">
+            <button type="button" class="pick" data-pick="year"><small></small><b>—</b></button>
+            <button type="button" class="pick" data-pick="month"><small></small><b>—</b></button>
+            <button type="button" class="pick" data-pick="day"><small></small><b>—</b></button>
+          </div>
+          <input type="hidden" name="birthDate" />
+        </div>
         <fieldset class="seg">
           <legend data-i18n>달력</legend>
           <label><input type="radio" name="calendar" value="solar" checked /><span data-i18n>양력</span></label>
@@ -131,7 +139,14 @@
         </fieldset>
       </div>
       <div class="row">
-        <label><span data-i18n>태어난 시간</span><input type="time" name="birthTime" /></label>
+        <div class="pick-field">
+          <span data-i18n>태어난 시간</span>
+          <div class="pickers two">
+            <button type="button" class="pick" data-pick="hour"><small></small><b>—</b></button>
+            <button type="button" class="pick" data-pick="minute"><small></small><b>—</b></button>
+          </div>
+          <input type="hidden" name="birthTime" />
+        </div>
         <label class="check"><input type="checkbox" name="timeUnknown" /><span data-i18n>시간을 몰라요</span></label>
       </div>
       <div class="row">
@@ -216,12 +231,12 @@
           <li><span class="tag" data-i18n>시작할 일</span><span id="pv-start"></span></li>
         </ul>
         <button id="unlock" class="pay" data-i18n>노스님의 전체 풀이 보기</button>
-        <p class="note" id="pay-note" hidden></p>
+        <p class="note one-line" id="pay-note" hidden></p>
       </div>
       <div id="links" class="card links" hidden>
         <a id="pdf-link" class="pay-link" data-i18n>PDF로 저장하기</a>
         <a id="report-link" class="ghost-link" target="_blank" data-i18n>다시 보기 링크 열기</a>
-        <p class="note" data-i18n>다시 보기 링크를 저장해 두면 언제든 리포트를 다시 볼 수 있어요.</p>
+        <p class="note one-line" data-i18n>링크를 저장하면 언제든 리포트를 다시 볼 수 있어요.</p>
       </div>
       <article id="report" class="card report" hidden></article>
       <button id="again" class="ghost" data-i18n>다른 사주 보기</button>
@@ -235,6 +250,15 @@
       <p>© 여수몽돌이 · <a href="https://saju.mongdol2.com">saju.mongdol2.com</a></p>
     </footer>
   </main>
+  <div id="pick-sheet" class="pick-sheet" hidden>
+    <div class="ps-backdrop"></div>
+    <div class="ps-panel" role="dialog" aria-modal="true">
+      <div class="ps-top"><strong class="ps-title"></strong><button type="button" class="ps-close"></button></div>
+      <div class="ps-tabs"></div>
+      <div class="ps-grid"></div>
+      <div class="ps-extra"></div>
+    </div>
+  </div>
   <script type="module" src="app.js"></script>
 </body>
 </html>

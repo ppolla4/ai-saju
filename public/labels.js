@@ -11,8 +11,8 @@ const SECTIONS = {
     concern: "내 고민에 대한 답",
     lucky: "행운 포인트", color: "색", direction: "방향", numbers: "숫자", helpers: "도움 되는 사람",
     nextMonth: "다음 달 미리보기",
-    monthly: (y) => `${y}년 열두 달 운세`, monthlyWords: "달마다 노스님의 한 마디",
-    monthlyLead: "막대가 진하고 길수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다. 절기 기준이라 각 달은 그 달 초순의 절입일부터 시작합니다.",
+    monthly: (from, to, n) => `${from ?? ""} ~ ${to ?? ""} 월별 운세`, monthlyWords: "달마다 노스님의 한 마디",
+    monthlyLead: (from, to, n) => `막대가 진하고 길수록 돈의 흐름이 좋은 달, 붉은 인장은 조심할 달입니다. ${from ?? ""}부터 ${to ?? ""}까지 ${n}달을 봅니다. 절기 기준이라 각 달은 그 달 초순의 절입일부터 시작합니다.`,
   },
   en: {
     overview: "You at a glance",
@@ -22,8 +22,8 @@ const SECTIONS = {
     concern: "An answer to your worry",
     lucky: "Lucky points", color: "Colour", direction: "Direction", numbers: "Numbers", helpers: "People who help you",
     nextMonth: "Next month preview",
-    monthly: (y) => `Your twelve months of ${y}`, monthlyWords: "A word from Monk No for each month",
-    monthlyLead: "The darker and longer the bar, the better money flows that month; a red seal marks a month to be careful. Months follow the solar terms, so each begins at its solar term in the first days of the month.",
+    monthly: (from, to, n) => `Your ${n} months, month by month`, monthlyWords: "A word from Monk No for each month",
+    monthlyLead: (from, to, n) => `The darker and longer the bar, the better money flows that month; a red seal marks a month to be careful. We cover ${n} months. Months follow the solar terms, so each begins at its solar term in the first days of the month.`,
   },
   ja: {
     overview: "ひと目でわかるあなた",
@@ -33,8 +33,8 @@ const SECTIONS = {
     concern: "あなたの悩みへの答え",
     lucky: "ラッキーポイント", color: "色", direction: "方角", numbers: "数字", helpers: "助けになる人",
     nextMonth: "来月のプレビュー",
-    monthly: (y) => `${y}年 十二か月の運勢`, monthlyWords: "月ごとの老僧のひとこと",
-    monthlyLead: "棒が濃く長いほどお金の流れが良い月、赤い印は注意の月です。節気基準のため、各月はその月の上旬の節入り日から始まります。",
+    monthly: (from, to, n) => `${n}か月の運勢`, monthlyWords: "月ごとの老僧のひとこと",
+    monthlyLead: (from, to, n) => `棒が濃く長いほどお金の流れが良い月、赤い印は注意の月です。${n}か月を見ます。節気基準のため、各月はその月の上旬の節入り日から始まります。`,
   },
 };
 
@@ -44,7 +44,8 @@ export const UI = {
     monthLabel: (n) => `${n}월`, genericError: "오류가 났어요.",
     scoreTags: { 5: "돈이 붙는 달", 4: "좋은 달", 3: "보통", 2: "아껴 쓸 달", 1: "戒 조심할 달" },
     payButton: (p) => `노스님의 전체 풀이 열기 · ${p.toLocaleString("ko-KR")}원`, priceLine: (p) => `전체 풀이 ${p.toLocaleString("ko-KR")}원 · 결제 즉시 웹과 PDF로`,
-    payNote: "결제하면 바로 전체 풀이와 PDF가 열립니다. 디지털 콘텐츠라 열람 후에는 환불이 제한됩니다.", paying: "결제를 확인하고 있습니다…",
+    payNote: "결제 즉시 전체 풀이·PDF 열람, 열람 후 환불 제한", paying: "결제를 확인하고 있습니다…",
+    writingPart: "노스님이 이 부분을 쓰고 계십니다…", writingFailed: "일부 풀이를 쓰지 못했어요. 잠시 뒤 새로고침해 주세요.",
     payFailed: "결제가 끝나지 않았어요. 다시 시도해 주세요.", orderName: "노스님 사주 풀이",
     refundLine: '전체 풀이를 열기 전 7일 이내에는 전액 환불, 열람 후에는 환불이 제한됩니다.<br><a href="/refund.html">환불 정책</a> · <a href="/terms.html">이용약관</a>',
     coverEyebrow: "노스님 재물 풀이", coverTitle: (name, year) => `${name} 님의<br>${year}년 사주 풀이`,
@@ -57,7 +58,8 @@ export const UI = {
     monthLabel: (n) => new Date(2000, n - 1, 1).toLocaleString("en", { month: "short" }), genericError: "Something went wrong.",
     scoreTags: { 5: "Money comes in", 4: "Good month", 3: "Steady", 2: "Spend carefully", 1: "戒 Be careful" },
     payButton: (p) => `Unlock the full reading · ₩${p.toLocaleString("en")}`, priceLine: (p) => `Full reading ₩${p.toLocaleString("en")} · web and PDF right after payment`,
-    payNote: "The full reading and PDF open as soon as you pay. As digital content, refunds are limited once opened.", paying: "Confirming your payment…",
+    payNote: "Full reading & PDF open on payment. Limited refunds once opened.", paying: "Confirming your payment…",
+    writingPart: "Monk No is still writing this part…", writingFailed: "Part of the reading could not be written. Please refresh in a moment.",
     payFailed: "The payment didn't go through. Please try again.", orderName: "Monk No Saju Reading",
     refundLine: 'Full refund within 7 days if the full reading has not been opened; refunds are limited once opened.<br><a href="/refund.html">Refund policy</a> · <a href="/terms.html">Terms</a> (Korean)',
     coverEyebrow: "Monk No's Wealth Reading", coverTitle: (name, year) => `${name}'s<br>${year} Saju Reading`,
@@ -70,7 +72,8 @@ export const UI = {
     monthLabel: (n) => `${n}月`, genericError: "エラーが発生しました。",
     scoreTags: { 5: "お金が寄る月", 4: "良い月", 3: "ふつう", 2: "節約の月", 1: "戒 注意の月" },
     payButton: (p) => `老僧の鑑定をすべて見る · ${p.toLocaleString("ja")}ウォン`, priceLine: (p) => `鑑定全文 ${p.toLocaleString("ja")}ウォン · 決済後すぐWebとPDFで`,
-    payNote: "決済後すぐに鑑定全文とPDFが開きます。デジタルコンテンツのため、閲覧後の返金は制限されます。", paying: "決済を確認しています…",
+    payNote: "決済後すぐ全文・PDF閲覧、閲覧後の返金は制限", paying: "決済を確認しています…",
+    writingPart: "老僧がこの部分を書いています…", writingFailed: "一部の鑑定を書けませんでした。少し後で再読み込みしてください。",
     payFailed: "決済が完了しませんでした。もう一度お試しください。", orderName: "老僧の四柱推命鑑定",
     refundLine: '鑑定全文を開く前で決済から7日以内なら全額返金、閲覧後は返金が制限されます。<br><a href="/refund.html">返金ポリシー</a> · <a href="/terms.html">利用規約</a>（韓国語）',
     coverEyebrow: "老僧（ノスニム）の金運鑑定", coverTitle: (name, year) => `${name}さんの<br>${year}年 四柱推命鑑定`,
@@ -119,4 +122,18 @@ export function ganzhi(text, lang) {
   const m = /^(.)(.)\((..)\)$/.exec(String(text));
   if (!m) return text;
   return lang === "en" ? `${m[3]} ${ROMAN[m[1]]}-${(ROMAN[m[2]] ?? "").toLowerCase()}` : m[3];
+}
+
+/**
+ * 원국 아래 계산 방식 문구("… · … · …")를 줄 단위로 나눔.
+ * 서머타임·표준시 줄(해당될 때만) → 경도 보정·보정 시각 줄 → 기준 줄(자시·자정 규칙, 절기 기준 등).
+ * 각 항목은 화면에서 한 덩어리로 두어 "기준" 같은 글자가 따로 떨어지지 않게 함.
+ */
+export function methodLines(method) {
+  const items = String(method ?? "").split(" · ").map((s) => s.trim()).filter(Boolean);
+  const isRule = (s) => /자시|자정|절기|시간 모름/.test(s);
+  const isZone = (s) => /서머타임|표준시/.test(s);
+  const zone = items.filter(isZone);
+  const time = items.filter((s) => !isZone(s) && !isRule(s));
+  return [zone, time, items.filter(isRule)].filter((line) => line.length);
 }

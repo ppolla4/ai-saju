@@ -1,5 +1,6 @@
 import { TEXT, ATTR } from "./i18n.js";
-import { pickLang, sectionLabels, ui, element, tenGod, ganChar } from "./labels.js";
+import { initPicker } from "./picker.js";
+import { pickLang, sectionLabels, ui, element, tenGod, ganChar, methodLines } from "./labels.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -38,6 +39,7 @@ function applyLang(next) {
   document.title = lang === "ko" ? "노스님 재물 풀이" : TEXT[lang]["노스님 재물 풀이"];
   drawMonths();
   payTexts();
+  picker.refresh();
   try { localStorage.setItem("lang", lang); } catch {}
 }
 
@@ -53,14 +55,19 @@ for (const radio of form.calendar) {
   });
 }
 
-form.timeUnknown.addEventListener("change", () => {
-  form.birthTime.disabled = form.timeUnknown.checked;
-});
+// 생년월일·시각은 단추를 눌러 아래 선택판에서 고른다 (picker.js).
+const picker = initPicker(form, () => lang);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   track({ e: "click", name: "start" });
   $("error").hidden = true;
+  const missing = picker.check();
+  if (missing) {
+    $("error").textContent = missing;
+    $("error").hidden = false;
+    return;
+  }
   const data = new FormData(form);
   const body = {
     name: data.get("name"),
@@ -90,6 +97,7 @@ form.addEventListener("submit", async (event) => {
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || ui(lang).genericError);
     render(json);
+    followWriting(json);
   } catch (err) {
     form.hidden = false;
     $("landing").hidden = false;
@@ -131,7 +139,10 @@ function render(json) {
       const p = chart.pillars[key];
       const td = el("td", null, key === "day" && part === "stem" ? "me" : "");
       if (p) {
-        td.append(el("span", ganChar(p[part].char, lang), "char"), el("span", `${element(p[part].element, lang)} · ${tenGod(p[part].tenGod, lang)}`, "god"));
+        const [hanja, roman] = lang === "en" ? ganChar(p[part].char, lang).split(" ") : [ganChar(p[part].char, lang)];
+        const char = el("span", hanja, "char");
+        if (roman) char.append(el("span", roman, "roman"));
+        td.append(char, el("span", `${element(p[part].element, lang)} · ${tenGod(p[part].tenGod, lang)}`, "god"));
       } else {
         td.append(el("span", "?", "char"), el("span", t.unknownTime, "god"));
       }
@@ -140,7 +151,18 @@ function render(json) {
     table.append(tr);
   }
 
-  $("method").textContent = `${t.solar} ${chart.solarDate}${chart.lunarDate && lang === "ko" ? ` · ${t.lunar} ${chart.lunarDate}` : ""}${lang === "ko" ? ` · ${chart.method}` : ""}`;
+  const methodBox = $("method");
+  const dateLine = [`${t.solar} ${chart.solarDate}`];
+  if (chart.lunarDate && lang === "ko") dateLine.push(`${t.lunar} ${chart.lunarDate}`);
+  const methodRows = [dateLine, ...(lang === "ko" ? methodLines(chart.method) : [])];
+  methodBox.replaceChildren(...methodRows.map((items) => {
+    const row = el("span", "", "method-line");
+    items.forEach((item, i) => {
+      if (i) row.append(" · ");
+      row.append(el("span", item, "method-item"));
+    });
+    return row;
+  }));
 
   const elements = $("elements");
   elements.replaceChildren();
@@ -163,11 +185,16 @@ function render(json) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+const blank = (v) => typeof v !== "string" || /^(?:[\s\-–—_.…·?!x×]*|n\/?a|null|undefined|none|tbd|todo|placeholder|없음|내용 ?없음)$/i.test(v.trim());
+
 function section(title, pairs) {
   const frag = document.createDocumentFragment();
   frag.append(el("h3", title));
   const dl = el("dl");
-  for (const [label, value] of pairs) {
+  for (const [label, raw] of pairs) {
+    // 비었거나 "x" 같은 자리표시만 남은 칸은 보이지 않게 뺀다(서버가 그 조각을 다시 씀).
+    const value = Array.isArray(raw) ? raw.filter((v) => !blank(v)) : raw;
+    if (Array.isArray(value) ? !value.length : blank(value)) continue;
     if (label) dl.append(el("dt", label));
     const dd = el("dd");
     if (Array.isArray(value)) {
@@ -192,53 +219,115 @@ function monthName(label) {
   return `${m[1]}년 ${Number(m[2])}월`;
 }
 
+// 아직 쓰는 중인 부분 자리에 보여 줄 한 줄
+const writingLine = () => el("p", ui(lang).writingPart, "writing");
+
 function renderReport(r) {
   const L = sectionLabels(lang);
   const report = $("report");
+  const head = (title, ready, make) => {
+    if (ready) return make();
+    const frag = document.createDocumentFragment();
+    frag.append(el("h3", title), writingLine());
+    return frag;
+  };
   report.replaceChildren(
-    section(`1. ${L.overview}`, [["", r.overview]]),
-    section(`2. ${L.wealth}`, [
+    head(`1. ${L.overview}`, r.overview, () => section(`1. ${L.overview}`, [["", r.overview]])),
+    head(`2. ${L.wealth}`, r.wealth, () => section(`2. ${L.wealth}`, [
       [L.howMoneyComes, r.wealth.howMoneyComes],
       [L.yearFlow, r.wealth.yearFlow],
       [L.goodMonths, r.wealth.goodMonths],
       [L.howToGrow, r.wealth.howToGrow],
-    ]),
-    section(`3. ${L.caution}`, [
+    ])),
+    head(`3. ${L.caution}`, r.caution, () => section(`3. ${L.caution}`, [
       [L.cautionMonths, r.caution.months],
       [L.money, r.caution.money],
       [L.people, r.caution.people],
       [L.habits, r.caution.habits],
-    ]),
-    section(`4. ${L.startNow}`, [
+    ])),
+    head(`4. ${L.startNow}`, r.startNow, () => section(`4. ${L.startNow}`, [
       [L.thisWeek, r.startNow.thisWeek],
       [L.thisMonth, r.startNow.thisMonth],
       [L.thisYear, r.startNow.thisYear],
-    ]),
-    section(`5. ${L.concern}`, [["", r.concernAnswer]]),
-    section(`6. ${L.lucky}`, [
+    ])),
+    head(`5. ${L.concern}`, r.concernAnswer, () => section(`5. ${L.concern}`, [["", r.concernAnswer]])),
+    head(`6. ${L.lucky}`, r.lucky, () => section(`6. ${L.lucky}`, [
       [L.color, r.lucky.color],
       [L.direction, r.lucky.direction],
       [L.numbers, r.lucky.numbers],
       [L.helpers, r.lucky.people],
-    ]),
-    section(`7. ${L.nextMonth}`, [["", r.nextMonth]]),
+    ])),
+    head(`7. ${L.nextMonth}`, r.nextMonth, () => section(`7. ${L.nextMonth}`, [["", r.nextMonth]])),
   );
-  if (Array.isArray(r.monthly) && r.monthly.length) {
-    const months = current?.flow?.months ?? [];
-    report.append(el("h3", `8. ${L.monthly(current?.flow?.year ?? "")}`));
-    for (const [i, m] of r.monthly.slice(0, 12).entries()) {
+  const months = current?.flow?.months ?? [];
+  const monthly = Array.isArray(r.monthly) ? r.monthly : [];
+  const n = Math.min(24, months.length || monthly.length);
+  if (n) {
+    const first = months[0]?.label ?? monthly[0]?.month;
+    const last = months[n - 1]?.label ?? monthly[n - 1]?.month;
+    report.append(el("h3", `8. ${L.monthly(first, last, n)}`));
+    let waiting = false;
+    for (let i = 0; i < n; i += 1) {
+      const m = monthly[i];
+      if (!m) {
+        // 아직 안 써진 달은 한 번만 "쓰는 중"으로 표시한다.
+        if (!waiting) report.append(writingLine());
+        waiting = true;
+        continue;
+      }
+      waiting = false;
       const card = el("div", null, "mcard");
-      const head = el("p", null, "mhead");
+      const mhead = el("p", null, "mhead");
       const score = Math.min(5, Math.max(1, Number(m.score) || 3));
-      head.append(el("b", monthName(months[i]?.label ?? m.month)), el("span", "●".repeat(score) + "○".repeat(5 - score), "mdots"), el("span", m.keyword, "mkey"));
-      card.append(head, el("p", m.flow));
+      mhead.append(el("b", monthName(months[i]?.label ?? m.month)), el("span", "●".repeat(score) + "○".repeat(5 - score), "mdots"), el("span", m.keyword, "mkey"));
+      card.append(mhead, el("p", m.flow));
       const list = el("dl", null, "mdl");
       for (const [k, v] of [["財", m.money], ["戒", m.caution], ["始", m.todo]]) list.append(el("dt", k), el("dd", v));
       card.append(list);
       report.append(card);
     }
   }
-  report.append(el("p", r.closing, "monk"));
+  if (r.closing) report.append(el("p", r.closing, "monk"));
+}
+
+/**
+ * 풀이는 여러 부분을 동시에 쓰므로, 다 안 된 부분이 있으면 2초마다 받아 와서
+ * 끝난 부분부터 채워 넣는다. 모두 끝나면 PDF 링크를 연다.
+ */
+let followTimer = null;
+function followWriting(json) {
+  clearTimeout(followTimer);
+  const busy = !json.locked && json.pending?.length > 0;
+  $("pdf-link").hidden = busy;
+  if (!busy) return;
+  if (json.failed) {
+    $("report").append(el("p", ui(lang).writingFailed, "error"));
+    return;
+  }
+  const id = json.id;
+  const started = Date.now();
+  const tick = async () => {
+    if (current?.id !== id) return;
+    try {
+      const res = await fetch(`/api/report/${encodeURIComponent(id)}`);
+      const next = await res.json();
+      if (res.ok && current?.id === id) {
+        current = { ...current, reading: next.reading, pending: next.pending };
+        renderReport(next.reading.report ?? {});
+        if (!next.pending?.length) {
+          $("pdf-link").hidden = false;
+          return;
+        }
+        if (next.failed) {
+          $("report").append(el("p", ui(lang).writingFailed, "error"));
+          return;
+        }
+      }
+    } catch {}
+    // 5분이 넘으면 멈춘다(새로고침하면 다시 이어 받는다).
+    if (Date.now() - started < 5 * 60 * 1000) followTimer = setTimeout(tick, 2000);
+  };
+  followTimer = setTimeout(tick, 2000);
 }
 
 function reveal() {
@@ -330,6 +419,7 @@ async function finishPayment() {
     if (!res.ok) throw new Error(json.error || ui(lang).payFailed);
     render(json);
     reveal();
+    followWriting(json);
   } catch (err) {
     form.hidden = false;
     $("landing").hidden = false;
@@ -352,12 +442,6 @@ $("again").addEventListener("click", () => {
   $("landing").hidden = false;
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
-
-// 풀이 대상 연도(11월부터는 다음 해)를 첫 문구에 반영한다.
-{
-  const now = new Date();
-  $("hook-year").textContent = now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
-}
 
 // 랜딩의 열두 달 예시(실제 풀이와 무관한 고정 예시).
 function drawMonths() {

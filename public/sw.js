@@ -1,7 +1,7 @@
 // 노스님사주 서비스워커: 화면 파일만 저장해 두었다가 인터넷이 끊겼을 때 보여 준다.
 // 풀이·결제·리포트(/api/, /report/)와 다른 사이트(토스, 글꼴)는 손대지 않고 항상 서버로 보낸다.
-const CACHE = "nosnim-v1";
-const SHELL = ["/", "/style.css", "/app.js", "/i18n.js", "/labels.js", "/img/nosnim.webp", "/img/nosnim.jpg",
+const CACHE = "nosnim-v4";
+const SHELL = ["/", "/style.css", "/app.js", "/i18n.js", "/labels.js", "/picker.js", "/img/nosnim.webp", "/img/nosnim.jpg",
   "/icons/icon-192.png", "/manifest.webmanifest", "/terms.html", "/refund.html", "/privacy.html"];
 
 self.addEventListener("install", (event) => {

@@ -71,8 +71,11 @@ test("방문·클릭·풀이·결제를 모아 원가와 이익을 낸다", asyn
   await record("click", { vid: "a", name: "start" }, t);
   await record("click", { vid: "a", name: "pay" }, t);
   await record("install", { vid: "b" }, t);
-  await record("reading", { ok: true, model: "claude-opus-5-5", usd: 0.5, in: 5000, out: 20000, ms: 60000, lang: "ko" }, t);
-  await record("reading", { ok: false, model: "claude-opus-5-5", usd: 0.1 }, t);
+  await record("ai", { ok: true, part: "intro", model: "claude-opus-5-5", usd: 0.3, in: 3000, out: 10000 }, t);
+  await record("ai", { ok: true, part: "overview", model: "claude-opus-5-5", usd: 0.2, in: 2000, out: 10000 }, t);
+  await record("ai", { ok: false, part: "wealth", model: "claude-opus-5-5", usd: 0.1 }, t);
+  await record("reading", { ok: true, ms: 20000, lang: "ko" }, t);
+  await record("reading", { ok: false, lang: "ko" }, t);
   await record("payment", { amount: 9800, test: false }, t);
   await record("payment", { amount: 9800, test: true }, t);
 
@@ -90,6 +93,10 @@ test("방문·클릭·풀이·결제를 모아 원가와 이익을 낸다", asyn
   assert.equal(s.perReading.aiKrw, 600);
   assert.equal(s.readings.ok, 1);
   assert.equal(s.readings.failed, 1);
+  assert.equal(s.perReading.calls, 3);
+  assert.equal(s.perReading.failedCalls, 1);
+  assert.equal(s.perReading.avgIn, 5000);
+  assert.equal(s.perReading.avgSec, 20);
   assert.equal(s.app.installs, 1);
   assert.equal(s.app.appOpenVisitors, 1);
   assert.equal(s.funnel.find((f) => f.key === "pay").value, 1);
@@ -130,4 +137,23 @@ test("2년 지난 통계 파일은 지운다", async () => {
   fs.writeFileSync(path.join(process.env.METRICS_DIR, "events-2023-01.jsonl"), "");
   assert.equal(await purgeOldMetrics(Date.parse("2026-12-03T00:00:00Z")), 1);
   assert.ok(fs.existsSync(path.join(process.env.METRICS_DIR, "events-2026-11.jsonl")));
+});
+
+test("풀이 1건은 1건으로, AI 비용은 조각마다 모두 잡힌다", async () => {
+  const { fakeClaude } = await import("./fake-claude.js");
+  process.env.ANTHROPIC_API_KEY ||= "test-key";
+  const client = fakeClaude();
+  app.locals.anthropic = client;
+  const body = { name: "지수", gender: "female", birthDate: "1992-03-15", birthTime: "09:30", calendar: "solar", lang: "ko" };
+  const json = await (await fetch(`${base}/api/reading`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  for (let i = 0; i < 100; i += 1) {
+    const r = await (await fetch(`${base}/api/report/${json.id}`)).json();
+    if (!r.pending?.length) break;
+    await new Promise((res) => setTimeout(res, 20));
+  }
+  await new Promise((res) => setTimeout(res, 50));
+  const s = await (await fetch(`${base}/admin/api/summary?range=today`, { headers: auth("correct horse") })).json();
+  assert.equal(s.readings.ok, 1);
+  assert.equal(s.perReading.calls, client.calls.length);
+  assert.ok(client.calls.length > 1);
 });

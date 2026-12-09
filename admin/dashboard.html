@@ -225,7 +225,7 @@ function draw(s) {
 
   const c = s.cost;
   const rows = [
-    ["Claude AI(풀이 작성)", c.ai, `${num(s.readings.ok + s.readings.failed)}회 호출`],
+    ["Claude AI(풀이 작성)", c.ai, `${num(s.perReading.calls)}회 호출`],
     ["Render 서버", c.server, `월 $${s.settings.renderMonthlyUsd}`],
     ["도메인(mongdol2.com)", c.domain, `연 ${won(s.settings.domainYearlyKrw)}`],
     ["결제 수수료(추정)", c.fee, `${Math.round(s.settings.tossFeeRate * 1000) / 10}%`],
@@ -268,14 +268,16 @@ function draw(s) {
     ? s.traffic.sources.map(([k, v]) => `<li><span>${esc(k)}</span><b>${num(v)}</b></li>`).join("")
     : `<li class="empty">아직 기록이 없어요.</li>`;
 
-  const models = Object.entries(s.perReading.models).map(([m, n]) => `${m} ${n}건`).join(", ") || "–";
+  const models = Object.entries(s.perReading.models).map(([m, n]) => `${m} ${n}번`).join(", ") || "–";
   const langName = { ko: "한국어", en: "영어", ja: "일본어" };
   const langs = Object.entries(s.readings.langs).map(([l, n]) => `${langName[l] ?? l} ${n}`).join(" · ") || "–";
   $("ai").innerHTML = [
     ["성공한 풀이", `${num(s.readings.ok)}건`],
-    ["실패한 풀이(비용은 나감)", `${num(s.readings.failed)}건`],
+    ["실패한 풀이", `${num(s.readings.failed)}건`],
+    ["AI 호출 수(풀이 1건 = 여러 조각)", `${num(s.perReading.calls)}번`],
+    ["다시 쓴 조각(비용은 나감)", `${num(s.perReading.failedCalls)}번`],
     ["1건 평균 입력 / 출력 토큰", `${num(s.perReading.avgIn)} / ${num(s.perReading.avgOut)}`],
-    ["1건 평균 걸린 시간", s.perReading.avgSec == null ? "–" : `${s.perReading.avgSec}초`],
+    ["맛보기가 뜰 때까지 평균", s.perReading.avgSec == null ? "–" : `${s.perReading.avgSec}초`],
     ["사용한 모델", esc(models)],
     ["언어", langs],
   ].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");

@@ -145,7 +145,7 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
   const byDay = Object.fromEntries(days.map((d) => [d, blank()]));
   const all = blank();
   const sources = {};
-  const tokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, ms: 0, n: 0, models: {} };
+  const tokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, ms: 0, n: 0, calls: 0, failedCalls: 0, models: {} };
   let testPayments = 0;
   let testAmount = 0;
   const langs = {};
@@ -165,15 +165,22 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
       case "install":
         both((x) => { x.installs += 1; });
         break;
-      case "reading": {
-        const krw = (Number(e.usd) || 0) * settings.usdKrw;
-        both((x) => { x.aiKrw += krw; if (e.ok) x.readings += 1; else x.readingFails += 1; });
+      // 풀이 1건(맛보기가 나왔는지). 시간은 맛보기가 화면에 뜰 때까지.
+      case "reading":
+        both((x) => { if (e.ok) x.readings += 1; else x.readingFails += 1; });
         if (e.ok) {
-          tokens.input += e.in ?? 0; tokens.output += e.out ?? 0; tokens.cacheRead += e.cr ?? 0; tokens.cacheWrite += e.cw ?? 0;
           tokens.ms += e.ms ?? 0; tokens.n += 1;
-          tokens.models[e.model] = (tokens.models[e.model] ?? 0) + 1;
           langs[e.lang ?? "ko"] = (langs[e.lang ?? "ko"] ?? 0) + 1;
         }
+        break;
+      // Claude API 호출 1번(풀이 1건은 여러 조각으로 나눠 여러 번 부른다). 실패한 호출도 비용은 든다.
+      case "ai": {
+        const krw = (Number(e.usd) || 0) * settings.usdKrw;
+        both((x) => { x.aiKrw += krw; });
+        tokens.calls += 1;
+        if (!e.ok) tokens.failedCalls += 1;
+        tokens.input += e.in ?? 0; tokens.output += e.out ?? 0; tokens.cacheRead += e.cr ?? 0; tokens.cacheWrite += e.cw ?? 0;
+        tokens.models[e.model] = (tokens.models[e.model] ?? 0) + 1;
         break;
       }
       case "payment":
@@ -206,8 +213,10 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
     profit: all.revenue - cost.total,
     perReading: {
       aiKrw: all.readings ? Math.round(all.aiKrw / all.readings) : null,
-      avgIn: tokens.n ? Math.round(tokens.input / tokens.n) : null,
-      avgOut: tokens.n ? Math.round(tokens.output / tokens.n) : null,
+      avgIn: all.readings ? Math.round((tokens.input + tokens.cacheRead + tokens.cacheWrite) / all.readings) : null,
+      avgOut: all.readings ? Math.round(tokens.output / all.readings) : null,
+      calls: tokens.calls,
+      failedCalls: tokens.failedCalls,
       avgSec: tokens.n ? Math.round(tokens.ms / tokens.n / 1000) : null,
       models: tokens.models,
     },
