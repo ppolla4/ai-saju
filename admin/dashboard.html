@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>노스님사주 관리자</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f3ee; --card: #ffffff; --line: #e4ded4; --text: #1f1b16; --muted: #6b645a;
+  --accent: #b3261e; --good: #0f7b3e; --bad: #b3261e;
+  --s1: #257de0; --s2: #f47230; --track: #eee8de;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #161412; --card: #201d1a; --line: #37322c; --text: #efeae2; --muted: #a39b8f;
+    --accent: #e0574e; --good: #3fbf6f; --bad: #eb6263; --s1: #338ced; --s2: #e76624; --track: #2c2824;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161412; --card: #201d1a; --line: #37322c; --text: #efeae2; --muted: #a39b8f;
+  --accent: #e0574e; --good: #3fbf6f; --bad: #eb6263; --s1: #338ced; --s2: #e76624; --track: #2c2824;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; z-index: 2; flex-wrap: wrap; }
+.seal { width: 30px; height: 30px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; }
+header h1 { font-size: 17px; margin: 0; flex: 1; min-width: 140px; }
+.ranges { display: flex; gap: 4px; flex-wrap: wrap; }
+.ranges button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.ranges button[aria-pressed="true"] { background: var(--text); color: var(--card); border-color: var(--text); }
+main { max-width: 1080px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+.note { color: var(--muted); font-size: 13px; margin: 0; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 15px; margin: 0 0 10px; }
+.tile .label { color: var(--muted); font-size: 13px; }
+.tile .value { font-size: clamp(18px, 1.8vw, 22px); white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tile .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+.two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+tr.total td { font-weight: 700; border-bottom: 0; }
+.funnel .row { display: grid; grid-template-columns: 120px 1fr 92px; gap: 8px; align-items: center; margin: 6px 0; font-size: 14px; }
+.funnel .bar { height: 14px; background: var(--track); border-radius: 4px; overflow: hidden; }
+.funnel .bar i { display: block; height: 100%; background: var(--s1); border-radius: 0 4px 4px 0; }
+.funnel .num { text-align: right; font-variant-numeric: tabular-nums; }
+.funnel .num small { color: var(--muted); display: block; font-size: 11px; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y; }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .grid-line { stroke: var(--line); stroke-width: 1; }
+.chart .zero { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--text); color: var(--card); font-size: 12px; padding: 6px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -110%); display: none; z-index: 1; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.scroll { overflow-x: auto; }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+ul.plain { list-style: none; margin: 0; padding: 0; }
+ul.plain li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+ul.plain li:last-child { border-bottom: 0; }
+.empty { color: var(--muted); font-size: 13px; }
+@media (max-width: 480px) { .funnel .row { grid-template-columns: 96px 1fr 72px; } .tile .value { font-size: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="seal" aria-hidden="true">老</div>
+  <h1>노스님사주 관리자</h1>
+  <div class="ranges" role="group" aria-label="기간">
+    <button data-range="today">오늘</button>
+    <button data-range="7d">7일</button>
+    <button data-range="30d" aria-pressed="true">30일</button>
+    <button data-range="month">이번 달</button>
+    <button data-range="90d">90일</button>
+  </div>
+</header>
+<main>
+  <p class="note" id="period">불러오는 중…</p>
+  <p class="note">'→ %'는 바로 앞 단계에서 다음 단계로 넘어간 비율이에요. 테스트 결제는 매출에 넣지 않아요.</p>
+
+  <section class="grid" id="kpis" aria-label="핵심 숫자"></section>
+
+  <section class="two">
+    <div class="card">
+      <h2>원가 분석</h2>
+      <table id="costs"></table>
+      <p class="note" id="cost-note" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2>방문에서 결제까지</h2>
+      <div class="funnel" id="funnel"></div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>일별 방문자</h2>
+      <div class="chart" id="chart-visitors"></div>
+    </div>
+    <div class="card">
+      <h2>일별 순이익(매출 − 원가)</h2>
+      <div class="legend"><span style="--c:var(--s1)">이익</span><span style="--c:var(--s2)">손해</span></div>
+      <div class="chart" id="chart-profit"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>일별 클릭 수(버튼 누른 횟수)</h2>
+    <div class="chart" id="chart-clicks"></div>
+    <ul class="plain" id="click-list" style="margin-top:10px"></ul>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>앱(홈 화면 설치)</h2>
+      <ul class="plain" id="app"></ul>
+      <p class="note" style="margin-top:8px">아이폰은 설치를 알려 주지 않아서 '설치 완료'에 안 잡혀요. 대신 설치한 앱으로 들어온 방문자가 '앱으로 방문'에 잡혀요.</p>
+    </div>
+    <div class="card">
+      <h2>들어온 경로(첫 방문 기준)</h2>
+      <ul class="plain" id="sources"></ul>
+      <p class="note" style="margin-top:8px">광고·게시글 주소 끝에 <code>?utm_source=facebook</code>처럼 붙이면 경로가 정확하게 잡혀요.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>AI 풀이</h2>
+    <ul class="plain" id="ai"></ul>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>일별 표로 보기</summary>
+      <div class="scroll"><table id="daily"></table></div>
+    </details>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const won = (n) => (n == null ? "–" : `${Math.round(n).toLocaleString("ko-KR")}원`);
+const num = (n) => (n == null ? "–" : Math.round(n).toLocaleString("ko-KR"));
+const pct = (a, b) => (b ? `${Math.round((a / b) * 1000) / 10}%` : "–");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+function tile(label, value, sub, cls = "") {
+  return `<div class="card tile"><div class="label">${label}</div><div class="value ${cls}">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+}
+
+function barChart(el, rows, { value, color, fmt, label, detail }) {
+  const W = Math.max(280, Math.round(el.clientWidth || 600)), H = 190, pad = { l: 44, r: 6, t: 8, b: 22 };
+  const vals = rows.map(value);
+  let max = Math.max(0, ...vals), min = Math.min(0, ...vals);
+  if (max === min) max = min + 1;
+  const y = (v) => pad.t + (max - v) / (max - min) * (H - pad.t - pad.b);
+  const step = (W - pad.l - pad.r) / rows.length;
+  const bw = Math.max(2, Math.min(28, step - 2));
+  const ticks = [max, (max + min) / 2, min].filter((v, i, a) => a.indexOf(v) === i);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+  for (const t of ticks) svg += `<line class="grid-line" x1="${pad.l}" x2="${W - pad.r}" y1="${y(t)}" y2="${y(t)}"/><text class="axis" x="${pad.l - 6}" y="${y(t) + 3}" text-anchor="end">${esc(fmt(t, true))}</text>`;
+  svg += `<line class="zero" x1="${pad.l}" x2="${W - pad.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  const every = Math.ceil(rows.length / Math.max(3, Math.floor(W / 70)));
+  rows.forEach((r, i) => {
+    const v = vals[i];
+    const x = pad.l + i * step + (step - bw) / 2;
+    const top = Math.min(y(v), y(0)), h = Math.max(Math.abs(y(v) - y(0)), v === 0 ? 0 : 1);
+    const rad = Math.min(4, bw / 2, h);
+    // 막대 끝만 둥글게(기준선 쪽은 평평)
+    const up = v >= 0;
+    const d = h <= 0 ? "" : up
+      ? `M${x},${top + h}V${top + rad}Q${x},${top} ${x + rad},${top}H${x + bw - rad}Q${x + bw},${top} ${x + bw},${top + rad}V${top + h}Z`
+      : `M${x},${top}V${top + h - rad}Q${x},${top + h} ${x + rad},${top + h}H${x + bw - rad}Q${x + bw},${top + h} ${x + bw},${top + h - rad}V${top}Z`;
+    if (d) svg += `<path d="${d}" fill="${color(v)}"/>`;
+    svg += `<rect x="${pad.l + i * step}" y="${pad.t}" width="${step}" height="${H - pad.t - pad.b}" fill="transparent" data-i="${i}"/>`;
+    if (i % every === 0) svg += `<text class="axis" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${r.day.slice(5).replace("-", "/")}</text>`;
+  });
+  svg += "</svg>";
+  el.innerHTML = svg + `<div class="tip"></div>`;
+  const tip = el.querySelector(".tip");
+  const svgEl = el.querySelector("svg");
+  const show = (e) => {
+    const i = e.target.dataset?.i;
+    if (i == null) { tip.style.display = "none"; return; }
+    const r = rows[i];
+    tip.innerHTML = `${r.day}<br><b>${esc(fmt(vals[i]))}</b>${detail ? detail(r) : ""}`;
+    const box = svgEl.getBoundingClientRect();
+    const sx = box.width / W;
+    tip.style.left = `${Math.min(Math.max((pad.l + (+i + 0.5) * step) * sx, 50), box.width - 50)}px`;
+    tip.style.top = `${y(Math.max(vals[i], 0)) * (box.height / H)}px`;
+    tip.style.display = "block";
+  };
+  svgEl.addEventListener("pointermove", show);
+  svgEl.addEventListener("pointerdown", show);
+  svgEl.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+}
+
+const shortWon = (v, axis) => {
+  const a = Math.abs(v);
+  if (axis && a >= 10000) return `${Math.round(v / 1000) / 10}만`;
+  return axis ? num(v) : won(v);
+};
+
+let last = null;
+let resizeTimer = null;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => last && draw(last), 150); });
+function draw(s) {
+  last = s;
+  $("period").textContent = `${s.range.fromDay} ~ ${s.range.toDay} (${s.range.days}일, 한국 시간) · 환율 ${num(s.settings.usdKrw)}원/달러로 계산`;
+
+  const margin = s.revenue ? `이익률 ${pct(s.profit, s.revenue)}` : "아직 실제 매출 없음";
+  $("kpis").innerHTML = [
+    tile("매출", won(s.revenue), `결제 ${num(s.payments)}건${s.test.payments ? ` · 테스트 ${num(s.test.payments)}건 제외` : ""}`),
+    tile("총 원가", won(s.cost.total), "AI + 서버 + 도메인 + 수수료"),
+    tile("순이익", won(s.profit), margin, s.profit >= 0 ? "pos" : "neg"),
+    tile("풀이 1건 AI 원가", won(s.perReading.aiKrw), `풀이 ${num(s.readings.ok)}건 평균`),
+    tile("방문자", num(s.traffic.visitors), `페이지 조회 ${num(s.traffic.pageviews)}`),
+    tile("결제 전환율", pct(s.payments, s.traffic.visitors), "방문자 중 결제한 비율"),
+  ].join("");
+
+  const c = s.cost;
+  const rows = [
+    ["Claude AI(풀이 작성)", c.ai, `${num(s.perReading.calls)}회 호출`],
+    ["Render 서버", c.server, `월 $${s.settings.renderMonthlyUsd}`],
+    ["도메인(mongdol2.com)", c.domain, `연 ${won(s.settings.domainYearlyKrw)}`],
+    ["결제 수수료(추정)", c.fee, `${Math.round(s.settings.tossFeeRate * 1000) / 10}%`],
+  ];
+  if (c.other) rows.push(["기타 고정비", c.other, ""]);
+  $("costs").innerHTML = `<tr><th>항목</th><th>기간 비용</th><th>기준</th></tr>`
+    + rows.map(([a, b, d]) => `<tr><td>${a}</td><td>${won(b)}</td><td style="color:var(--muted);font-size:12px">${esc(d)}</td></tr>`).join("")
+    + `<tr class="total"><td>합계</td><td>${won(c.total)}</td><td></td></tr>`;
+  const per = s.perPayment.costKrw;
+  $("cost-note").textContent = per != null
+    ? `결제 1건당 원가 ${won(per)}, 1건당 남는 돈 ${won(s.perPayment.profitKrw)}.`
+    : `결제가 생기면 1건당 원가와 이익이 여기에 나와요. 지금 가격은 1건 9,800원이에요.`;
+
+  const top = Math.max(1, s.funnel[0].value);
+  $("funnel").innerHTML = s.funnel.map((f, i) => {
+    const prev = i ? s.funnel[i - 1].value : null;
+    const w = Math.min(100, (f.value / top) * 100);
+    return `<div class="row"><span>${f.label}</span><span class="bar"><i style="width:${w}%"></i></span><span class="num">${num(f.value)}${i ? `<small title="앞 단계 대비">→ ${pct(f.value, prev)}</small>` : ""}</span></div>`;
+  }).join("");
+
+  barChart($("chart-visitors"), s.daily, { value: (r) => r.visitors, color: () => "var(--s1)", fmt: (v, ax) => (ax ? num(v) : `${num(v)}명`), label: "일별 방문자" });
+  const clickNames = { start: "풀이 시작", pay: "결제 버튼", pdf: "PDF 저장", report: "다시 보기", install: "앱 설치", lang: "언어", again: "다시 풀기" };
+  barChart($("chart-clicks"), s.daily, {
+    value: (r) => r.clicks, color: () => "var(--s1)", fmt: (v, ax) => (ax ? num(v) : `${num(v)}번`), label: "일별 클릭 수",
+    detail: (r) => Object.entries(r.clickBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<br>${esc(clickNames[k] ?? k)} ${num(v)}`).join(""),
+  });
+  const clickEntries = Object.entries(s.clicks).sort((a, b) => b[1] - a[1]);
+  $("click-list").innerHTML = clickEntries.length
+    ? clickEntries.map(([k, v]) => `<li><span>${esc(clickNames[k] ?? k)}</span><b>${num(v)}번</b></li>`).join("")
+    : `<li class="empty">아직 기록이 없어요.</li>`;
+  barChart($("chart-profit"), s.daily, { value: (r) => r.profit, color: (v) => (v >= 0 ? "var(--s1)" : "var(--s2)"), fmt: shortWon, label: "일별 순이익" });
+
+  $("app").innerHTML = [
+    ["'앱 설치' 버튼 누름", s.app.installClicks],
+    ["설치 완료(안드로이드·PC)", s.app.installs],
+    ["설치한 앱으로 방문(사람 수)", s.app.appOpenVisitors],
+  ].map(([a, b]) => `<li><span>${a}</span><b>${num(b)}</b></li>`).join("");
+
+  $("sources").innerHTML = s.traffic.sources.length
+    ? s.traffic.sources.map(([k, v]) => `<li><span>${esc(k)}</span><b>${num(v)}</b></li>`).join("")
+    : `<li class="empty">아직 기록이 없어요.</li>`;
+
+  const models = Object.entries(s.perReading.models).map(([m, n]) => `${m} ${n}번`).join(", ") || "–";
+  const langName = { ko: "한국어", en: "영어", ja: "일본어" };
+  const langs = Object.entries(s.readings.langs).map(([l, n]) => `${langName[l] ?? l} ${n}`).join(" · ") || "–";
+  $("ai").innerHTML = [
+    ["성공한 풀이", `${num(s.readings.ok)}건`],
+    ["실패한 풀이", `${num(s.readings.failed)}건`],
+    ["AI 호출 수(풀이 1건 = 여러 조각)", `${num(s.perReading.calls)}번`],
+    ["다시 쓴 조각(비용은 나감)", `${num(s.perReading.failedCalls)}번`],
+    ["1건 평균 입력 / 출력 토큰", `${num(s.perReading.avgIn)} / ${num(s.perReading.avgOut)}`],
+    ["맛보기가 뜰 때까지 평균", s.perReading.avgSec == null ? "–" : `${s.perReading.avgSec}초`],
+    ["사용한 모델", esc(models)],
+    ["언어", langs],
+  ].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");
+
+  $("daily").innerHTML = `<tr><th>날짜</th><th>방문자</th><th>클릭</th><th>풀이</th><th>결제</th><th>매출</th><th>원가</th><th>순이익</th></tr>`
+    + s.daily.slice().reverse().map((r) => `<tr><td>${r.day}</td><td>${num(r.visitors)}</td><td>${num(r.clicks)}</td><td>${num(r.readings)}</td><td>${num(r.payments)}</td><td>${won(r.revenue)}</td><td>${won(r.cost)}</td><td class="${r.profit >= 0 ? "pos" : "neg"}">${won(r.profit)}</td></tr>`).join("");
+}
+
+let range = "30d";
+try { range = localStorage.getItem("nosnim-admin-range") || range; } catch {}
+async function load() {
+  document.querySelectorAll("[data-range]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === range)));
+  try {
+    const res = await fetch(`/admin/api/summary?range=${range}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`서버 응답 ${res.status}`);
+    draw(await res.json());
+  } catch (err) {
+    $("period").textContent = `불러오지 못했어요: ${err.message}`;
+  }
+}
+document.querySelectorAll("[data-range]").forEach((b) => b.addEventListener("click", () => {
+  range = b.dataset.range;
+  try { localStorage.setItem("nosnim-admin-range", range); } catch {}
+  load();
+}));
+load();
+setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>

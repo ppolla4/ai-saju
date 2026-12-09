@@ -9,6 +9,8 @@ import { paymentConfig, keyProblems, confirmPayment, PaymentError } from "./paym
 import { createDailyLimit } from "./limit.js";
 import { reportHtml } from "./render.js";
 import { pickLang, ui } from "./public/labels.js";
+import { record as track, purgeOldMetrics, costUsd, visitorId, isBot, sourceOf, CLICK_NAMES } from "./metrics.js";
+import { createAdminRouter } from "./admin.js";
 
 const app = express();
 // 프록시(클라우드 호스팅) 뒤에서 실제 방문자 IP를 쓰려면 TRUST_PROXY=1
@@ -24,7 +26,28 @@ app.use((req, res, next) => {
   res.redirect(301, `https://${CANONICAL_HOST}${req.originalUrl}`);
 });
 app.use(express.json({ limit: "20kb" }));
+// 관리자 대시보드(ADMIN_PASSWORD가 있을 때만 열림)
+app.use("/admin", createAdminRouter());
 app.use(express.static("public"));
+
+// ---------- 방문·클릭·설치 기록(관리자 대시보드용) ----------
+const trackLimit = createDailyLimit(500);
+const short = (v, max) => String(v ?? "").slice(0, max);
+app.post("/api/t", (req, res) => {
+  res.status(204).end();
+  const ua = req.get("user-agent") ?? "";
+  if (isBot(ua) || !trackLimit.take(req.ip)) return;
+  const b = req.body ?? {};
+  const vid = visitorId(req.ip, ua);
+  if (b.e === "visit") {
+    const src = sourceOf({ ref: short(b.ref, 300), utm: short(b.utm, 40), host: req.hostname });
+    track("visit", { vid, path: short(b.path, 60), src, first: b.first === true, app: b.app === true, lang: short(b.lang, 2) });
+  } else if (b.e === "click" && CLICK_NAMES.includes(b.name)) {
+    track("click", { vid, name: b.name });
+  } else if (b.e === "install") {
+    track("install", { vid });
+  }
+});
 
 // 서버가 돌려주는 안내 문구(언어별).
 const MSG = {
@@ -113,6 +136,7 @@ app.post("/api/reading", async (req, res) => {
   const flow = withMonthScores(yearFlow(chart._dayStem, period.year, period.from, period.to), chart);
   try {
     const today = todayInfo(chart._dayStem);
+    const started = Date.now();
     const { _dayStem, ...publicChart } = chart;
     const pending = planParts(flow).map((p) => p.key);
     const saved = await saveReport({ name: input.profile.name, lang, profile: input.profile, chart: publicChart, flow, today, reading: {}, pending, paid: false });
@@ -120,6 +144,7 @@ app.post("/api/reading", async (req, res) => {
     // 나머지 조각은 뒤에서 계속 써서 리포트에 저장되고, 화면은 /api/report/:id로 받아 간다.
     const job = generateParts(saved.id, { profile: input.profile, chart, flow, today, lang }, pending);
     await job.parts.get("intro");
+    track("reading", { ok: true, lang, ms: Date.now() - started });
     const record = await loadReport(saved.id);
     const reading = record.reading;
     const pay = paymentConfig();
@@ -129,6 +154,7 @@ app.post("/api/reading", async (req, res) => {
     const { summary, opening, preview } = reading;
     res.json({ ...base, reading: { summary, opening, preview }, locked: true, price: pay.price });
   } catch (err) {
+    track("reading", { ok: false, lang });
     if (err instanceof ReadingError) return res.status(502).json({ error: err.message });
     if (err instanceof Anthropic.AuthenticationError) {
       return res.status(500).json({ error: msg(lang, "nokey") });
@@ -151,6 +177,11 @@ const MAX_RESUMES = 2;
 function generateParts(id, input, keys) {
   const job = startReading(input, app.locals.anthropic ?? client, {
     only: keys,
+    onUsage: ({ part, model, usage, stopReason }) => track("ai", {
+      ok: stopReason === "end_turn", part, model, usd: costUsd(model, usage),
+      in: usage?.input_tokens ?? 0, out: usage?.output_tokens ?? 0,
+      cr: usage?.cache_read_input_tokens ?? 0, cw: usage?.cache_creation_input_tokens ?? 0,
+    }),
     onPart: (part, data) => updateReport(id, (record) => ({
       reading: mergePart(record.reading, part, data, record.flow),
       pending: (record.pending ?? []).filter((k) => k !== part.key),
@@ -211,6 +242,7 @@ app.post("/api/payment/confirm", async (req, res) => {
   try {
     const payment = await confirmPayment({ paymentKey, orderId, amount });
     await updateReport(record.id, { paid: true, payment });
+    track("payment", { amount: payment.totalAmount, method: payment.method, test: /^test_/.test(String(process.env.TOSS_SECRET_KEY ?? "").trim().replace(/^["']/, "")) });
     res.json({ ok: true, id: record.id });
   } catch (err) {
     if (err instanceof PaymentError) return res.status(402).json({ error: err.message });
@@ -277,7 +309,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop()
   app.listen(port, () => console.log(`노스님 사주 시제품: http://localhost:${port}`));
   for (const problem of keyProblems()) console.warn(`[결제 키 확인 필요] ${problem}`);
   // 보유 기간이 지난 리포트 정리(하루 한 번).
-  const purge = () => purgeOld().catch((err) => console.error(err));
+  const purge = () => Promise.all([purgeOld(), purgeOldMetrics()]).catch((err) => console.error(err));
   purge();
   setInterval(purge, 24 * 3600 * 1000).unref();
 }

@@ -33,6 +33,26 @@ PDF 리포트와 결제 후 이메일 미리보기: `node scripts/preview.js <�
 | `store.js` | 리포트 저장(시제품은 `data/reports/*.json`, 실서비스는 DB로 교체) |
 | `pdf.js` | HTML → A4 PDF (Playwright 필요) |
 | `public/` | 입력 화면, 무료 맛보기, 상세 리포트 화면 |
+| `metrics.js` | 방문·클릭·앱 설치·AI 토큰 비용·결제를 월별 JSONL로 기록하고 기간 합계·원가를 계산 |
+| `admin.js`, `admin/` | 관리자 대시보드 `/admin` (비밀번호 보호) |
+
+## 관리자 대시보드
+
+`https://saju.mongdol2.com/admin` — 매출, 원가(Claude·Render·도메인·결제 수수료), 순이익, 방문에서 결제까지 단계별 수, 앱 설치 수, 유입 경로를 보여 줍니다.
+
+| 환경 변수 | 뜻 | 기본값 |
+|---|---|---|
+| `ADMIN_PASSWORD` | 관리자 비밀번호. **없으면 `/admin`은 404** | (없음) |
+| `USD_KRW` | 환율(원/달러) | 1400 |
+| `RENDER_MONTHLY_USD` | Render 월 요금 | 7.25 (Starter + 디스크 1GB) |
+| `DOMAIN_YEARLY_KRW` | 도메인 1년 요금 | 20900 |
+| `OTHER_MONTHLY_KRW` | 그 밖의 월 고정비(광고비 등) | 0 |
+| `TOSS_FEE_RATE` | 결제 수수료율 | 0.034 (추정) |
+| `METRICS_DIR` | 통계 저장 폴더 | `DATA_DIR` 옆 `metrics` (Render: `/var/data/metrics`) |
+
+- 로그인은 브라우저 기본 창(아이디 아무거나, 비밀번호만 확인). 틀리면 IP당 하루 10번까지.
+- 통계에는 IP·이름·생년월일을 넣지 않고, 날마다 바뀌는 익명 번호만 씁니다. 2년 지난 파일은 자동 삭제.
+- AI 비용은 응답의 실제 토큰 수 × 모델 가격(`metrics.js`의 `MODEL_PRICES`)으로 계산합니다. 테스트 키 결제는 매출에서 뺍니다.
 
 ## 설계 원칙
 

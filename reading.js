@@ -260,8 +260,10 @@ function requestPart(client, shared, part) {
   });
 }
 
-async function readPart(stream, part) {
+async function readPart(stream, part, onUsage) {
   const message = await stream.finalMessage();
+  // 비용 집계용: 실패한 응답도 토큰은 쓰였으니 먼저 알린다.
+  try { onUsage?.({ part: part.key, model: message.model, usage: message.usage, stopReason: message.stop_reason }); } catch { /* 집계 실패는 무시 */ }
   if (message.stop_reason === "refusal") {
     throw new ReadingError("풀이를 만들 수 없는 요청이에요. 입력 내용을 바꿔 다시 시도해 주세요.");
   }
@@ -346,10 +348,10 @@ export function blankParts(reading, flow) {
  * 첫 조각(무료 맛보기가 든 intro)을 먼저 보내고 응답이 시작되면 나머지를 한꺼번에 보내서,
  * 나머지 조각들이 첫 조각이 써 둔 프롬프트 캐시를 읽게 한다.
  * @param {object} input profile·chart·flow·today·lang
- * @param {object} [options] only: 이 키의 조각만(이어 쓰기), onPart(part, data): 조각이 끝날 때마다
+ * @param {object} [options] only: 이 키의 조각만(이어 쓰기), onPart(part, data): 조각이 끝날 때마다, onUsage: API 응답마다 토큰 사용량
  * @returns {{ parts: Map<string, Promise<object>>, done: Promise<object> }} done은 합친 풀이(실패 조각이 있으면 ReadingError)
  */
-export function startReading({ profile, chart, flow, today, lang = "ko" }, client = new Anthropic(), { only, onPart } = {}) {
+export function startReading({ profile, chart, flow, today, lang = "ko" }, client = new Anthropic(), { only, onPart, onUsage } = {}) {
   const shared = buildUserMessage({ profile, chart, flow, today, lang });
   const plan = planParts(flow).filter((p) => !only || only.includes(p.key));
   const parts = new Map();
@@ -359,7 +361,7 @@ export function startReading({ profile, chart, flow, today, lang = "ko" }, clien
     try {
       const stream = requestPart(client, shared, part);
       if (attempt === 1 && part === plan[0]) firstReady = firstEvent(stream);
-      return await readPart(stream, part);
+      return await readPart(stream, part, onUsage);
     } catch (err) {
       if (attempt >= 2 || err instanceof Anthropic.AuthenticationError) throw err;
       return run(part, attempt + 1); // 한 조각이 실패하면 그 조각만 한 번 더 쓴다.
