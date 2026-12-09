@@ -111,6 +111,12 @@ ul.plain li:last-child { border-bottom: 0; }
     </div>
   </section>
 
+  <section class="card">
+    <h2>일별 클릭 수(버튼 누른 횟수)</h2>
+    <div class="chart" id="chart-clicks"></div>
+    <ul class="plain" id="click-list" style="margin-top:10px"></ul>
+  </section>
+
   <section class="two">
     <div class="card">
       <h2>앱(홈 화면 설치)</h2>
@@ -147,7 +153,7 @@ function tile(label, value, sub, cls = "") {
   return `<div class="card tile"><div class="label">${label}</div><div class="value ${cls}">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
 }
 
-function barChart(el, rows, { value, color, fmt, label }) {
+function barChart(el, rows, { value, color, fmt, label, detail }) {
   const W = Math.max(280, Math.round(el.clientWidth || 600)), H = 190, pad = { l: 44, r: 6, t: 8, b: 22 };
   const vals = rows.map(value);
   let max = Math.max(0, ...vals), min = Math.min(0, ...vals);
@@ -182,7 +188,7 @@ function barChart(el, rows, { value, color, fmt, label }) {
     const i = e.target.dataset?.i;
     if (i == null) { tip.style.display = "none"; return; }
     const r = rows[i];
-    tip.innerHTML = `${r.day}<br><b>${esc(fmt(vals[i]))}</b>`;
+    tip.innerHTML = `${r.day}<br><b>${esc(fmt(vals[i]))}</b>${detail ? detail(r) : ""}`;
     const box = svgEl.getBoundingClientRect();
     const sx = box.width / W;
     tip.style.left = `${Math.min(Math.max((pad.l + (+i + 0.5) * step) * sx, 50), box.width - 50)}px`;
@@ -241,6 +247,15 @@ function draw(s) {
   }).join("");
 
   barChart($("chart-visitors"), s.daily, { value: (r) => r.visitors, color: () => "var(--s1)", fmt: (v, ax) => (ax ? num(v) : `${num(v)}명`), label: "일별 방문자" });
+  const clickNames = { start: "풀이 시작", pay: "결제 버튼", pdf: "PDF 저장", report: "다시 보기", install: "앱 설치", lang: "언어", again: "다시 풀기" };
+  barChart($("chart-clicks"), s.daily, {
+    value: (r) => r.clicks, color: () => "var(--s1)", fmt: (v, ax) => (ax ? num(v) : `${num(v)}번`), label: "일별 클릭 수",
+    detail: (r) => Object.entries(r.clickBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<br>${esc(clickNames[k] ?? k)} ${num(v)}`).join(""),
+  });
+  const clickEntries = Object.entries(s.clicks).sort((a, b) => b[1] - a[1]);
+  $("click-list").innerHTML = clickEntries.length
+    ? clickEntries.map(([k, v]) => `<li><span>${esc(clickNames[k] ?? k)}</span><b>${num(v)}번</b></li>`).join("")
+    : `<li class="empty">아직 기록이 없어요.</li>`;
   barChart($("chart-profit"), s.daily, { value: (r) => r.profit, color: (v) => (v >= 0 ? "var(--s1)" : "var(--s2)"), fmt: shortWon, label: "일별 순이익" });
 
   $("app").innerHTML = [
@@ -265,8 +280,8 @@ function draw(s) {
     ["언어", langs],
   ].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");
 
-  $("daily").innerHTML = `<tr><th>날짜</th><th>방문자</th><th>풀이</th><th>결제</th><th>매출</th><th>원가</th><th>순이익</th></tr>`
-    + s.daily.slice().reverse().map((r) => `<tr><td>${r.day}</td><td>${num(r.visitors)}</td><td>${num(r.readings)}</td><td>${num(r.payments)}</td><td>${won(r.revenue)}</td><td>${won(r.cost)}</td><td class="${r.profit >= 0 ? "pos" : "neg"}">${won(r.profit)}</td></tr>`).join("");
+  $("daily").innerHTML = `<tr><th>날짜</th><th>방문자</th><th>클릭</th><th>풀이</th><th>결제</th><th>매출</th><th>원가</th><th>순이익</th></tr>`
+    + s.daily.slice().reverse().map((r) => `<tr><td>${r.day}</td><td>${num(r.visitors)}</td><td>${num(r.clicks)}</td><td>${num(r.readings)}</td><td>${num(r.payments)}</td><td>${won(r.revenue)}</td><td>${won(r.cost)}</td><td class="${r.profit >= 0 ? "pos" : "neg"}">${won(r.profit)}</td></tr>`).join("");
 }
 
 let range = "30d";

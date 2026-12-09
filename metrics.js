@@ -242,6 +242,7 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
       return {
         day, visitors: x.visitors.size, pageviews: x.pageviews, readings: x.readings, payments: x.payments,
         revenue: x.revenue, cost: dayCost, profit: x.revenue - dayCost, installs: x.installs, aiKrw: Math.round(x.aiKrw),
+        clicks: Object.values(x.clicks).reduce((a, b) => a + b, 0), clickBy: x.clicks,
       };
     }),
   };

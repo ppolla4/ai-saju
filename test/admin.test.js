@@ -94,6 +94,8 @@ test("방문·클릭·풀이·결제를 모아 원가와 이익을 낸다", asyn
   assert.equal(s.app.appOpenVisitors, 1);
   assert.equal(s.funnel.find((f) => f.key === "pay").value, 1);
   assert.equal(s.daily.length, 1);
+  assert.equal(s.daily[0].clicks, 2);
+  assert.deepEqual(s.daily[0].clickBy, { start: 1, pay: 1 });
 
   // 다른 날짜는 섞이지 않는다
   const other = await summarize({ fromDay: "2026-11-11", toDay: "2026-11-12", settings });
