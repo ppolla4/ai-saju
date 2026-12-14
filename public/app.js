@@ -388,7 +388,10 @@ async function startPayment() {
     });
   } catch (err) {
     // 사용자가 결제창을 닫은 경우도 여기로 온다.
-    $("pay-note").textContent = err?.message || ui(lang).payFailed;
+    // 토스 오류 코드(예: NOT_SUPPORTED_METHOD)를 같이 보여 줘야 원인을 찾을 수 있다.
+    const msg = err?.message || ui(lang).payFailed;
+    $("pay-note").textContent = err?.code && err.code !== "USER_CANCEL" ? `${msg} (${err.code})` : msg;
+    if (err?.code) console.warn("toss payment error", err.code, err.message);
     $("pay-note").hidden = false;
   }
 }
