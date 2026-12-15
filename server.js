@@ -141,13 +141,15 @@ app.post("/api/reading", async (req, res) => {
     const pending = planParts(flow).map((p) => p.key);
     const saved = await saveReport({ name: input.profile.name, lang, profile: input.profile, chart: publicChart, flow, today, reading: {}, pending, paid: false });
     // 풀이는 여러 조각으로 동시에 쓰고, 무료 맛보기가 든 첫 조각(intro)이 끝나면 바로 응답한다.
-    // 나머지 조각은 뒤에서 계속 써서 리포트에 저장되고, 화면은 /api/report/:id로 받아 간다.
-    const job = generateParts(saved.id, { profile: input.profile, chart, flow, today, lang }, pending);
+    // 결제가 켜져 있으면 결제 전에는 맛보기(intro)만 쓰고, 나머지 조각은 결제가 확인된 뒤에 쓴다
+    // (결제 안 한 방문자에게 전체 풀이 비용이 나가지 않게). 결제를 안 쓰면 바로 나머지도 쓴다.
+    // 쓴 조각은 리포트에 저장되고, 화면은 /api/report/:id로 받아 간다.
+    const pay = paymentConfig();
+    const job = generateParts(saved.id, { profile: input.profile, chart, flow, today, lang }, pay.enabled ? ["intro"] : pending);
     await job.parts.get("intro");
     track("reading", { ok: true, lang, ms: Date.now() - started });
     const record = await loadReport(saved.id);
     const reading = record.reading;
-    const pay = paymentConfig();
     const base = { id: saved.id, url: `/report/${saved.id}`, pdfUrl: `/report/${saved.id}.pdf`, chart: publicChart, flow };
     if (!pay.enabled) return res.json({ ...base, reading, pending: record.pending, locked: false });
     // 결제 전에는 맛보기(요약·여는 말·세 마디)만 내보낸다.
@@ -237,11 +239,24 @@ app.post("/api/payment/confirm", async (req, res) => {
   if (typeof paymentKey !== "string" || typeof orderId !== "string") return res.status(400).json({ error: "잘못된 요청이에요." });
   const record = await loadReport(orderId);
   if (!record) return res.status(404).json({ error: "리포트를 찾을 수 없어요." });
-  if (record.paid) return res.json({ ok: true, id: record.id });
+  if (record.paid) {
+    resumeWriting(record);
+    return res.json({ ok: true, id: record.id });
+  }
   if (!paymentConfig().enabled) return res.status(400).json({ error: "결제가 아직 열려 있지 않아요." });
   try {
     const payment = await confirmPayment({ paymentKey, orderId, amount });
-    await updateReport(record.id, { paid: true, payment });
+    const paid = await updateReport(record.id, { paid: true, payment });
+    // 결제가 확인됐으니 이제 맛보기 말고 나머지 조각(전체 풀이)을 쓰기 시작한다.
+    // 결제 뒤 전체 풀이가 끝날 때까지 걸린 시간을 남긴다(1분 안에 끝나야 함 → 관리자 대시보드에서 확인).
+    const started = Date.now();
+    resumeWriting(paid)?.then(async () => {
+      const done = await loadReport(record.id);
+      if (done?.pending?.length) return;
+      const ms = Date.now() - started;
+      track("full", { ms });
+      if (ms > 60_000) console.warn(`[전체 풀이 1분 넘김] ${record.id}: ${Math.round(ms / 1000)}초`);
+    }).catch(() => {});
     track("payment", { amount: payment.totalAmount, method: payment.method, test: /^test_/.test(String(process.env.TOSS_SECRET_KEY ?? "").trim().replace(/^["']/, "")) });
     res.json({ ok: true, id: record.id });
   } catch (err) {

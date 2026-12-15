@@ -141,10 +141,11 @@ function daysBetween(fromDay, toDay) {
 export async function summarize({ fromDay, toDay, settings = costSettings() }) {
   const events = await readEvents(fromDay, toDay);
   const days = daysBetween(fromDay, toDay);
-  const blank = () => ({ visitors: new Set(), pageviews: 0, readings: 0, readingFails: 0, payments: 0, revenue: 0, aiKrw: 0, installs: 0, appOpens: new Set(), clicks: {} });
+  const blank = () => ({ visitors: new Set(), pageviews: 0, readings: 0, readingFails: 0, payments: 0, revenue: 0, aiKrw: 0, previewKrw: 0, installs: 0, appOpens: new Set(), clicks: {} });
   const byDay = Object.fromEntries(days.map((d) => [d, blank()]));
   const all = blank();
   const sources = {};
+  const full = [];
   const tokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, ms: 0, n: 0, calls: 0, failedCalls: 0, models: {} };
   let testPayments = 0;
   let testAmount = 0;
@@ -176,13 +177,17 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
       // Claude API 호출 1번(풀이 1건은 여러 조각으로 나눠 여러 번 부른다). 실패한 호출도 비용은 든다.
       case "ai": {
         const krw = (Number(e.usd) || 0) * settings.usdKrw;
-        both((x) => { x.aiKrw += krw; });
+        both((x) => { x.aiKrw += krw; if (e.part === "intro") x.previewKrw += krw; });
         tokens.calls += 1;
         if (!e.ok) tokens.failedCalls += 1;
         tokens.input += e.in ?? 0; tokens.output += e.out ?? 0; tokens.cacheRead += e.cr ?? 0; tokens.cacheWrite += e.cw ?? 0;
         tokens.models[e.model] = (tokens.models[e.model] ?? 0) + 1;
         break;
       }
+      // 결제 확인부터 전체 풀이가 다 써질 때까지 걸린 시간.
+      case "full":
+        full.push(Number(e.ms) || 0);
+        break;
       case "payment":
         if (e.test) { testPayments += 1; testAmount += Number(e.amount) || 0; break; }
         both((x) => { x.payments += 1; x.revenue += Number(e.amount) || 0; });
@@ -213,11 +218,16 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
     profit: all.revenue - cost.total,
     perReading: {
       aiKrw: all.readings ? Math.round(all.aiKrw / all.readings) : null,
+      // 맛보기(intro)만의 원가. 결제 안 한 방문자는 이것만 든다(나머지는 결제 뒤에 씀).
+      previewKrw: all.readings ? Math.round(all.previewKrw / all.readings) : null,
       avgIn: all.readings ? Math.round((tokens.input + tokens.cacheRead + tokens.cacheWrite) / all.readings) : null,
       avgOut: all.readings ? Math.round(tokens.output / all.readings) : null,
       calls: tokens.calls,
       failedCalls: tokens.failedCalls,
       avgSec: tokens.n ? Math.round(tokens.ms / tokens.n / 1000) : null,
+      fullAvgSec: full.length ? Math.round(full.reduce((a, b) => a + b, 0) / full.length / 1000) : null,
+      fullMaxSec: full.length ? Math.round(Math.max(...full) / 1000) : null,
+      fullOver60: full.filter((ms) => ms > 60_000).length,
       models: tokens.models,
     },
     perPayment: {

@@ -117,3 +117,39 @@ test("결제가 켜져 있으면 맛보기만 내보낸다", async () => {
     delete process.env.TOSS_SECRET_KEY;
   }
 });
+
+test("결제가 켜져 있으면 결제 전엔 맛보기 조각만 쓰고, 결제 확인 뒤에 나머지를 쓴다", async () => {
+  process.env.TOSS_CLIENT_KEY = "test_ck_x";
+  process.env.TOSS_SECRET_KEY = "test_sk_x";
+  const realFetch = globalThis.fetch;
+  // 토스 승인 API만 가짜로 돌려준다(나머지 요청은 실제 시험 서버로).
+  globalThis.fetch = (url, opts) => (String(url).startsWith("https://api.tosspayments.com")
+    ? Promise.resolve({ ok: true, json: async () => ({ status: "DONE", paymentKey: "k", method: "카드", approvedAt: "t", totalAmount: 9800 }) })
+    : realFetch(url, opts));
+  try {
+    const client = fakeClaude();
+    app.locals.anthropic = client;
+    const json = await (await post()).json();
+    assert.equal(json.locked, true);
+    await new Promise((r) => setTimeout(r, 100)); // 결제 전에 뒤에서 더 쓰는 조각이 없는지 본다
+    assert.deepEqual(client.calls.map((p) => partOfRequest(p).kind), ["intro"]);
+    const before = await loadReport(json.id);
+    assert.ok(before.pending.length > 0);
+    assert.ok(!before.pending.includes("intro"));
+
+    const ok = await fetch(`${base}/api/payment/confirm`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentKey: "k", orderId: json.id, amount: 9800 }) });
+    assert.equal(ok.status, 200);
+    for (let i = 0; i < 50 && (await loadReport(json.id)).pending.length; i += 1) await new Promise((r) => setTimeout(r, 20));
+    const after = await loadReport(json.id);
+    assert.deepEqual(after.pending, []);
+    assert.equal(after.paid, true);
+    assert.equal(after.reading.report.wealth.howToGrow, "불리는 법 문장입니다.");
+    const kinds = client.calls.map((p) => partOfRequest(p).kind);
+    assert.equal(kinds.filter((k) => k === "intro").length, 1); // 맛보기는 다시 쓰지 않는다
+    assert.ok(kinds.includes("monthly"));
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.TOSS_CLIENT_KEY;
+    delete process.env.TOSS_SECRET_KEY;
+  }
+});

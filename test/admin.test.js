@@ -77,6 +77,8 @@ test("방문·클릭·풀이·결제를 모아 원가와 이익을 낸다", asyn
   await record("reading", { ok: true, ms: 20000, lang: "ko" }, t);
   await record("reading", { ok: false, lang: "ko" }, t);
   await record("payment", { amount: 9800, test: false }, t);
+  await record("full", { ms: 30000 }, t);
+  await record("full", { ms: 62000 }, t);
   await record("payment", { amount: 9800, test: true }, t);
 
   const settings = { usdKrw: 1000, renderMonthlyUsd: 0, domainYearlyKrw: 0, otherMonthlyKrw: 0, tossFeeRate: 0.05 };
@@ -91,12 +93,16 @@ test("방문·클릭·풀이·결제를 모아 원가와 이익을 낸다", asyn
   assert.equal(s.cost.fee, 490);
   assert.equal(s.profit, 9800 - 600 - 490);
   assert.equal(s.perReading.aiKrw, 600);
+  assert.equal(s.perReading.previewKrw, 300); // 맛보기(intro) 조각만
   assert.equal(s.readings.ok, 1);
   assert.equal(s.readings.failed, 1);
   assert.equal(s.perReading.calls, 3);
   assert.equal(s.perReading.failedCalls, 1);
   assert.equal(s.perReading.avgIn, 5000);
   assert.equal(s.perReading.avgSec, 20);
+  assert.equal(s.perReading.fullAvgSec, 46);
+  assert.equal(s.perReading.fullMaxSec, 62);
+  assert.equal(s.perReading.fullOver60, 1);
   assert.equal(s.app.installs, 1);
   assert.equal(s.app.appOpenVisitors, 1);
   assert.equal(s.funnel.find((f) => f.key === "pay").value, 1);
