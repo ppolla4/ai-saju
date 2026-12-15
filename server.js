@@ -248,7 +248,15 @@ app.post("/api/payment/confirm", async (req, res) => {
     const payment = await confirmPayment({ paymentKey, orderId, amount });
     const paid = await updateReport(record.id, { paid: true, payment });
     // 결제가 확인됐으니 이제 맛보기 말고 나머지 조각(전체 풀이)을 쓰기 시작한다.
-    if (paid) resumeWriting(paid);
+    // 결제 뒤 전체 풀이가 끝날 때까지 걸린 시간을 남긴다(1분 안에 끝나야 함 → 관리자 대시보드에서 확인).
+    const started = Date.now();
+    resumeWriting(paid)?.then(async () => {
+      const done = await loadReport(record.id);
+      if (done?.pending?.length) return;
+      const ms = Date.now() - started;
+      track("full", { ms });
+      if (ms > 60_000) console.warn(`[전체 풀이 1분 넘김] ${record.id}: ${Math.round(ms / 1000)}초`);
+    }).catch(() => {});
     track("payment", { amount: payment.totalAmount, method: payment.method, test: /^test_/.test(String(process.env.TOSS_SECRET_KEY ?? "").trim().replace(/^["']/, "")) });
     res.json({ ok: true, id: record.id });
   } catch (err) {

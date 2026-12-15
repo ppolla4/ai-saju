@@ -278,6 +278,7 @@ function draw(s) {
     ["다시 쓴 조각(비용은 나감)", `${num(s.perReading.failedCalls)}번`],
     ["1건 평균 입력 / 출력 토큰", `${num(s.perReading.avgIn)} / ${num(s.perReading.avgOut)}`],
     ["맛보기가 뜰 때까지 평균", s.perReading.avgSec == null ? "–" : `${s.perReading.avgSec}초`],
+    ["결제 후 전체 풀이 완료까지 (평균 / 가장 오래)", s.perReading.fullAvgSec == null ? "–" : `${s.perReading.fullAvgSec}초 / ${s.perReading.fullMaxSec}초${s.perReading.fullOver60 ? ` · 1분 넘김 ${num(s.perReading.fullOver60)}건` : ""}`],
     ["사용한 모델", esc(models)],
     ["언어", langs],
   ].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");

@@ -145,6 +145,7 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
   const byDay = Object.fromEntries(days.map((d) => [d, blank()]));
   const all = blank();
   const sources = {};
+  const full = [];
   const tokens = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, ms: 0, n: 0, calls: 0, failedCalls: 0, models: {} };
   let testPayments = 0;
   let testAmount = 0;
@@ -183,6 +184,10 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
         tokens.models[e.model] = (tokens.models[e.model] ?? 0) + 1;
         break;
       }
+      // 결제 확인부터 전체 풀이가 다 써질 때까지 걸린 시간.
+      case "full":
+        full.push(Number(e.ms) || 0);
+        break;
       case "payment":
         if (e.test) { testPayments += 1; testAmount += Number(e.amount) || 0; break; }
         both((x) => { x.payments += 1; x.revenue += Number(e.amount) || 0; });
@@ -220,6 +225,9 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
       calls: tokens.calls,
       failedCalls: tokens.failedCalls,
       avgSec: tokens.n ? Math.round(tokens.ms / tokens.n / 1000) : null,
+      fullAvgSec: full.length ? Math.round(full.reduce((a, b) => a + b, 0) / full.length / 1000) : null,
+      fullMaxSec: full.length ? Math.round(Math.max(...full) / 1000) : null,
+      fullOver60: full.filter((ms) => ms > 60_000).length,
       models: tokens.models,
     },
     perPayment: {
