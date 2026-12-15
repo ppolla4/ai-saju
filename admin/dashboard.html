@@ -218,7 +218,7 @@ function draw(s) {
     tile("매출", won(s.revenue), `결제 ${num(s.payments)}건${s.test.payments ? ` · 테스트 ${num(s.test.payments)}건 제외` : ""}`),
     tile("총 원가", won(s.cost.total), "AI + 서버 + 도메인 + 수수료"),
     tile("순이익", won(s.profit), margin, s.profit >= 0 ? "pos" : "neg"),
-    tile("풀이 1건 AI 원가", won(s.perReading.aiKrw), `풀이 ${num(s.readings.ok)}건 평균`),
+    tile("풀이 1건 AI 원가", won(s.perReading.aiKrw), `풀이 ${num(s.readings.ok)}건 평균 · 맛보기만 ${won(s.perReading.previewKrw)}`),
     tile("방문자", num(s.traffic.visitors), `페이지 조회 ${num(s.traffic.pageviews)}`),
     tile("결제 전환율", pct(s.payments, s.traffic.visitors), "방문자 중 결제한 비율"),
   ].join("");

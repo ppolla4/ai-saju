@@ -91,6 +91,7 @@ test("방문·클릭·풀이·결제를 모아 원가와 이익을 낸다", asyn
   assert.equal(s.cost.fee, 490);
   assert.equal(s.profit, 9800 - 600 - 490);
   assert.equal(s.perReading.aiKrw, 600);
+  assert.equal(s.perReading.previewKrw, 300); // 맛보기(intro) 조각만
   assert.equal(s.readings.ok, 1);
   assert.equal(s.readings.failed, 1);
   assert.equal(s.perReading.calls, 3);

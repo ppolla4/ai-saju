@@ -141,7 +141,7 @@ function daysBetween(fromDay, toDay) {
 export async function summarize({ fromDay, toDay, settings = costSettings() }) {
   const events = await readEvents(fromDay, toDay);
   const days = daysBetween(fromDay, toDay);
-  const blank = () => ({ visitors: new Set(), pageviews: 0, readings: 0, readingFails: 0, payments: 0, revenue: 0, aiKrw: 0, installs: 0, appOpens: new Set(), clicks: {} });
+  const blank = () => ({ visitors: new Set(), pageviews: 0, readings: 0, readingFails: 0, payments: 0, revenue: 0, aiKrw: 0, previewKrw: 0, installs: 0, appOpens: new Set(), clicks: {} });
   const byDay = Object.fromEntries(days.map((d) => [d, blank()]));
   const all = blank();
   const sources = {};
@@ -176,7 +176,7 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
       // Claude API 호출 1번(풀이 1건은 여러 조각으로 나눠 여러 번 부른다). 실패한 호출도 비용은 든다.
       case "ai": {
         const krw = (Number(e.usd) || 0) * settings.usdKrw;
-        both((x) => { x.aiKrw += krw; });
+        both((x) => { x.aiKrw += krw; if (e.part === "intro") x.previewKrw += krw; });
         tokens.calls += 1;
         if (!e.ok) tokens.failedCalls += 1;
         tokens.input += e.in ?? 0; tokens.output += e.out ?? 0; tokens.cacheRead += e.cr ?? 0; tokens.cacheWrite += e.cw ?? 0;
@@ -213,6 +213,8 @@ export async function summarize({ fromDay, toDay, settings = costSettings() }) {
     profit: all.revenue - cost.total,
     perReading: {
       aiKrw: all.readings ? Math.round(all.aiKrw / all.readings) : null,
+      // 맛보기(intro)만의 원가. 결제 안 한 방문자는 이것만 든다(나머지는 결제 뒤에 씀).
+      previewKrw: all.readings ? Math.round(all.previewKrw / all.readings) : null,
       avgIn: all.readings ? Math.round((tokens.input + tokens.cacheRead + tokens.cacheWrite) / all.readings) : null,
       avgOut: all.readings ? Math.round(tokens.output / all.readings) : null,
       calls: tokens.calls,
